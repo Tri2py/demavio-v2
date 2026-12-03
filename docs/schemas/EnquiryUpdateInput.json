@@ -1,0 +1,55 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "status": {
+      "anyOf": [
+        {
+          "enum": [
+            "new",
+            "review",
+            "contacted",
+            "awaiting",
+            "offered",
+            "agreed",
+            "progress",
+            "completed",
+            "closed"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Status"
+    },
+    "closure_reason": {
+      "default": "",
+      "maxLength": 4000,
+      "title": "Closure Reason",
+      "type": "string"
+    },
+    "assigned_to": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Assigned To"
+    },
+    "note": {
+      "default": "",
+      "maxLength": 4000,
+      "title": "Note",
+      "type": "string"
+    }
+  },
+  "title": "EnquiryUpdateInput",
+  "type": "object"
+}

@@ -1,0 +1,38 @@
+/* Primitive → semantic → component. Night-first; owner branding remains editable. */
+@font-face{font-family:'IBM Plex Sans Arabic';src:url('fonts/IBMPlexSansArabic-Regular.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:'IBM Plex Sans Arabic';src:url('fonts/IBMPlexSansArabic-Bold.woff2') format('woff2');font-style:normal;font-weight:700;font-display:swap}
+:root{
+  --petrol-950:#11476A;--petrol-800:#1D78B8;--petrol-700:#257EA4;--petrol-200:#C5DFDC;--petrol-100:#E6F2F1;--petrol-50:#F7FAFA;
+  --white:#FFFFFF;--slate-600:#52666A;--slate-300:#99B0B4;--slate-200:#D4E1E2;--slate-100:#EEF1F4;
+  --amber-800:#76521D;--amber-600:#A86A17;--amber-100:#F7EDD9;--red-800:#82252B;--red-700:#A12F36;--red-50:#FFF0F0;
+  --night-950:#07111A;--night-900:#0D1A27;--night-800:#132537;--night-700:#243C52;--night-600:#3D5D7A;
+  --night-text:#EEF6FC;--night-muted:#9BB5CA;--night-accent:#39AEE3;--night-mint:#5CC8F2;
+  --night-warning:#F1CD8B;--night-warning-bg:#352E23;--night-error:#FFAEB5;--night-error-bg:#351F28;
+  --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;--space-5:1.25rem;--space-6:1.5rem;--space-8:2rem;--space-10:2.5rem;--space-12:3rem;--space-16:4rem;--space-20:5rem;
+  --text-xs:.8rem;--text-sm:.9rem;--text-md:1rem;--text-lg:1.15rem;--text-xl:1.4rem;--text-2xl:1.8rem;
+  --radius-sm:.5rem;--radius-md:1rem;--radius-lg:1.5rem;--radius-full:99rem;
+  --duration-fast:160ms;--duration-normal:220ms;--ease-standard:cubic-bezier(.2,.65,.3,1);
+  --font-body:'IBM Plex Sans Arabic',Tahoma,sans-serif;
+  --brand-color:var(--petrol-800);
+  --color-background:var(--night-950);--color-surface:var(--night-900);--color-foreground:var(--night-text);--color-primary:var(--night-accent);
+  --color-muted:var(--night-muted);--color-border:var(--night-700);--color-input-border:var(--night-600);--color-tint:var(--night-800);
+  --color-warning:var(--night-warning);--color-warning-surface:var(--night-warning-bg);--color-focus:var(--night-warning);
+  --color-error:var(--night-error);--color-error-surface:var(--night-error-bg);--color-error-border:var(--night-error);
+  --spacing-section:var(--space-16);--spacing-panel:var(--space-8);--target-main:3rem;--target-secondary:2.75rem;
+  --button-bg:var(--color-primary);--button-fg:var(--night-950);--button-hover:var(--night-mint);--button-radius:var(--radius-sm);
+  --input-bg:var(--color-surface);--input-border:var(--color-input-border);--input-radius:var(--radius-sm);
+  --card-bg:var(--color-surface);--card-border:var(--color-border);--card-radius:var(--radius-md);--card-padding:var(--space-6);
+  --sheet-shadow:0 20px 50px #00000033;
+  --glass-bg:rgba(18,37,43,0.72);--glass-border:rgba(116,213,204,0.12);--glass-blur:16px;
+  --glow-primary:0 0 20px rgba(116,213,204,0.15);--glow-accent:0 0 30px rgba(130,240,223,0.1);
+  --gradient-hero:linear-gradient(135deg,var(--night-950) 0%,var(--petrol-950) 50%,var(--night-900) 100%);
+  --gradient-card:linear-gradient(160deg,rgba(25,49,57,0.8) 0%,rgba(18,37,43,0.4) 100%);
+  --gradient-accent:linear-gradient(135deg,var(--night-accent),var(--night-mint));
+  --gradient-text:linear-gradient(135deg,var(--night-text) 0%,var(--night-accent) 100%);
+  --duration-slow:400ms;--duration-entrance:600ms;--ease-spring:cubic-bezier(.175,.885,.32,1.275);--ease-out-expo:cubic-bezier(.19,1,.22,1);
+  --card-hover-shadow:0 25px 60px rgba(0,0,0,0.4),0 0 40px rgba(116,213,204,0.08);
+  --surface-elevated:rgba(25,49,57,0.6);
+}
+@supports (background:color-mix(in srgb,black,white)){
+  :root{--color-primary:color-mix(in srgb,var(--brand-color) 10%,var(--night-mint) 90%)}
+}

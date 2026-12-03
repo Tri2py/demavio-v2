@@ -1,0 +1,26 @@
+{
+  "repository": "https://github.com/phosphor-icons/core",
+  "revision": "2b75f3ad12b420c9504ef05df8d2564a28f8500e",
+  "weight": "regular",
+  "icons": {
+    "search": "magnifying-glass",
+    "arrow": "arrow-left",
+    "spark": "sparkle",
+    "check": "check-circle",
+    "grid": "squares-four",
+    "store": "storefront",
+    "calendar": "calendar-dots",
+    "layers": "stack",
+    "users": "users",
+    "code": "code",
+    "tool": "wrench",
+    "shield": "shield-check",
+    "chat": "chat-circle-text",
+    "document": "file-text",
+    "filter": "sliders-horizontal",
+    "device": "devices",
+    "external": "arrow-square-out",
+    "info": "info",
+    "menu": "list"
+  }
+}

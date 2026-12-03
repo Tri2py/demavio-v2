@@ -1,0 +1,29 @@
+/* Django's native theme variables, preserving its existing light-mode preference. */
+html[data-theme='dark']{
+  --primary:var(--night-800);--secondary:var(--petrol-950);--accent:var(--night-accent);--primary-fg:var(--night-text);
+  --body-fg:var(--night-text);--body-bg:var(--night-950);--body-quiet-color:var(--night-muted);--body-medium-color:var(--night-muted);--body-loud-color:var(--white);
+  --header-color:var(--night-text);--header-branding-color:var(--night-accent);--header-bg:var(--night-900);--header-link-color:var(--night-text);
+  --breadcrumbs-fg:var(--night-muted);--breadcrumbs-link-fg:var(--night-text);--breadcrumbs-bg:var(--night-800);
+  --link-fg:var(--night-accent);--link-hover-color:var(--night-mint);--link-selected-fg:var(--night-mint);
+  --hairline-color:var(--night-700);--border-color:var(--night-700);--error-fg:var(--night-error);
+  --message-success-bg:var(--night-800);--message-warning-bg:var(--night-warning-bg);--message-error-bg:var(--night-error-bg);
+  --darkened-bg:var(--night-900);--selected-bg:var(--night-800);--selected-row:var(--petrol-950);
+  --button-fg:var(--night-950);--button-bg:var(--night-accent);--button-hover-bg:var(--night-mint);--default-button-bg:var(--night-accent);--default-button-hover-bg:var(--night-mint);
+  --close-button-bg:var(--night-accent);--close-button-hover-bg:var(--night-mint);--delete-button-bg:var(--night-error);--delete-button-hover-bg:var(--white);
+  --object-tools-fg:var(--night-950);--object-tools-bg:var(--night-accent);--object-tools-hover-bg:var(--night-mint);
+  color-scheme:dark;
+}
+html[data-theme='light']{--button-fg:var(--white)}
+html{--font-family-primary:var(--font-body)}
+body{line-height:1.7}
+input,textarea,select{font-family:var(--font-family-primary)}
+input[type='submit'],.button,button{min-height:40px}
+:focus-visible{outline:3px solid var(--night-warning);outline-offset:3px}
+.snapshot-summary{max-width:72ch;font-size:.95rem;line-height:1.85}
+.snapshot-summary h3{background:transparent!important;color:var(--body-fg);font-size:1.1rem;padding:0!important;margin:0 0 var(--space-3)}
+.snapshot-summary p{margin-bottom:var(--space-4)}
+.snapshot-summary dl{display:grid;grid-template-columns:minmax(100px,1fr) 3fr;gap:var(--space-2) var(--space-4);margin-block:var(--space-4)}
+.snapshot-summary dt{font-weight:700;color:var(--body-fg)}
+.snapshot-summary dd{margin:0;color:var(--body-quiet-color);overflow-wrap:anywhere}
+.snapshot-summary summary{cursor:pointer;color:var(--link-fg);min-height:44px;display:flex;align-items:center;font-weight:700}
+@media(max-width:700px){.snapshot-summary dl{grid-template-columns:1fr}.snapshot-summary dd{margin-bottom:var(--space-3)}}

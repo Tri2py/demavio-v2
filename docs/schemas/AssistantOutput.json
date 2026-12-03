@@ -1,0 +1,391 @@
+{
+  "$defs": {
+    "Recommendation": {
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "title": "Project Id",
+          "type": "integer"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "availability": {
+          "title": "Availability",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "match",
+            "customization"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "implemented_features": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Implemented Features",
+          "type": "array"
+        },
+        "proposed_work": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Proposed Work",
+          "type": "array"
+        },
+        "limitations": {
+          "title": "Limitations",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "fixture": {
+          "title": "Fixture",
+          "type": "boolean"
+        },
+        "demo_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Demo Url"
+        },
+        "demo_label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Demo Label"
+        },
+        "review_notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Review Notes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "project_id",
+        "name",
+        "url",
+        "availability",
+        "kind",
+        "implemented_features",
+        "proposed_work",
+        "limitations",
+        "reason",
+        "fixture"
+      ],
+      "title": "Recommendation",
+      "type": "object"
+    },
+    "Requirements": {
+      "additionalProperties": false,
+      "properties": {
+        "goal": {
+          "default": "find",
+          "enum": [
+            "find",
+            "solve"
+          ],
+          "title": "Goal",
+          "type": "string"
+        },
+        "business": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Business"
+        },
+        "problem": {
+          "anyOf": [
+            {
+              "maxLength": 4000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Problem"
+        },
+        "workflow": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Workflow"
+        },
+        "users": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Users"
+        },
+        "platforms": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 5,
+          "title": "Platforms",
+          "type": "array"
+        },
+        "offline": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Offline"
+        },
+        "integrations": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Integrations"
+        },
+        "budget": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Budget"
+        },
+        "timing": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timing"
+        },
+        "feature_terms": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 15,
+          "title": "Feature Terms",
+          "type": "array"
+        },
+        "skipped_fields": {
+          "items": {
+            "enum": [
+              "offline",
+              "users",
+              "platforms",
+              "workflow",
+              "integrations",
+              "timing"
+            ],
+            "type": "string"
+          },
+          "maxItems": 6,
+          "title": "Skipped Fields",
+          "type": "array"
+        }
+      },
+      "title": "Requirements",
+      "type": "object"
+    },
+    "SolutionProposal": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "proposed_features": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Proposed Features",
+          "type": "array"
+        },
+        "open_questions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Open Questions",
+          "type": "array"
+        },
+        "disclaimer": {
+          "default": "مقترح أولي يحتاج مراجعة الفريق؛ ليس مشروعًا منشورًا أو التزامًا بالتنفيذ أو السعر أو الموعد.",
+          "title": "Disclaimer",
+          "type": "string"
+        }
+      },
+      "required": [
+        "description",
+        "proposed_features",
+        "open_questions"
+      ],
+      "title": "SolutionProposal",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "mode": {
+      "const": "structured_search",
+      "default": "structured_search",
+      "title": "Mode",
+      "type": "string"
+    },
+    "provider_status": {
+      "default": "not_configured",
+      "title": "Provider Status",
+      "type": "string"
+    },
+    "requirements": {
+      "$ref": "#/$defs/Requirements"
+    },
+    "unknowns": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Unknowns",
+      "type": "array"
+    },
+    "questions": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 2,
+      "title": "Questions",
+      "type": "array"
+    },
+    "question_fields": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 2,
+      "title": "Question Fields",
+      "type": "array"
+    },
+    "outcome": {
+      "enum": [
+        "clarification",
+        "match",
+        "customization",
+        "new_solution",
+        "advice"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    },
+    "recommendations": {
+      "items": {
+        "$ref": "#/$defs/Recommendation"
+      },
+      "maxItems": 3,
+      "title": "Recommendations",
+      "type": "array"
+    },
+    "advice": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Advice",
+      "type": "array"
+    },
+    "proposal": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SolutionProposal"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "comparison": {
+      "default": "",
+      "title": "Comparison",
+      "type": "string"
+    },
+    "summary": {
+      "title": "Summary",
+      "type": "string"
+    },
+    "next_action": {
+      "title": "Next Action",
+      "type": "string"
+    }
+  },
+  "required": [
+    "requirements",
+    "unknowns",
+    "questions",
+    "outcome",
+    "recommendations",
+    "summary",
+    "next_action"
+  ],
+  "title": "AssistantOutput",
+  "type": "object"
+}

@@ -1,0 +1,52 @@
+services:
+  database:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: demavio
+      POSTGRES_USER: demavio
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demavio -d demavio"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env.production
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - ./public/media:/app/public/media
+    init: true
+  maintenance:
+    build: .
+    restart: unless-stopped
+    env_file: .env.production
+    command:
+      [
+        "node",
+        "dist/scripts/maintenance.js",
+        "--watch",
+        "--check-demos",
+        "--backup",
+      ]
+    healthcheck:
+      disable: true
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - ./public/media:/app/public/media:ro
+      - ./data/backups:/app/data/backups
+    init: true
+volumes:
+  postgres_data:

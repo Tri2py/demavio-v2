@@ -1,0 +1,151 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "goal": {
+      "default": "find",
+      "enum": [
+        "find",
+        "solve"
+      ],
+      "title": "Goal",
+      "type": "string"
+    },
+    "business": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Business"
+    },
+    "problem": {
+      "anyOf": [
+        {
+          "maxLength": 4000,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Problem"
+    },
+    "workflow": {
+      "anyOf": [
+        {
+          "maxLength": 1000,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Workflow"
+    },
+    "users": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Users"
+    },
+    "platforms": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 5,
+      "title": "Platforms",
+      "type": "array"
+    },
+    "offline": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Offline"
+    },
+    "integrations": {
+      "anyOf": [
+        {
+          "maxLength": 500,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Integrations"
+    },
+    "budget": {
+      "anyOf": [
+        {
+          "maxLength": 120,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Budget"
+    },
+    "timing": {
+      "anyOf": [
+        {
+          "maxLength": 120,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Timing"
+    },
+    "feature_terms": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 15,
+      "title": "Feature Terms",
+      "type": "array"
+    },
+    "skipped_fields": {
+      "items": {
+        "enum": [
+          "offline",
+          "users",
+          "platforms",
+          "workflow",
+          "integrations",
+          "timing"
+        ],
+        "type": "string"
+      },
+      "maxItems": 6,
+      "title": "Skipped Fields",
+      "type": "array"
+    }
+  },
+  "title": "Requirements",
+  "type": "object"
+}

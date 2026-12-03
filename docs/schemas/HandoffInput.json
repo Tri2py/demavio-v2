@@ -1,0 +1,37 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "conversation_id": {
+      "format": "uuid",
+      "title": "Conversation Id",
+      "type": "string"
+    },
+    "token": {
+      "maxLength": 100,
+      "minLength": 20,
+      "title": "Token",
+      "type": "string"
+    },
+    "summary": {
+      "maxLength": 6000,
+      "minLength": 5,
+      "title": "Summary",
+      "type": "string"
+    },
+    "project_ids": {
+      "items": {
+        "type": "integer"
+      },
+      "maxItems": 3,
+      "title": "Project Ids",
+      "type": "array"
+    }
+  },
+  "required": [
+    "conversation_id",
+    "token",
+    "summary"
+  ],
+  "title": "HandoffInput",
+  "type": "object"
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "family": "Alexandria",
+    "source": "https://github.com/google/fonts/blob/main/ofl/alexandria/Alexandria[wght].ttf",
+    "git_blob_sha": "2c6c226dc74899321d4939f32d55f6acb97a59b2"
+  },
+  {
+    "family": "Manrope",
+    "source": "https://github.com/google/fonts/blob/main/ofl/manrope/Manrope[wght].ttf",
+    "git_blob_sha": "75274da58537d6123b14f2cd0c355ad4681fc2b3"
+  }
+]

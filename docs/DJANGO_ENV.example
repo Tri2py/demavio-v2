@@ -1,0 +1,15 @@
+DEBUG=true
+# Generate a unique value: python -c "import secrets; print(secrets.token_urlsafe(48))"
+SECRET_KEY=
+ALLOWED_HOSTS=localhost,127.0.0.1,testserver
+PUBLIC_ORIGIN=http://127.0.0.1:8000
+TRUST_PROXY_SSL=false
+# Empty means SQLite. PostgreSQL: postgresql://user:password@localhost:5432/platform
+DATABASE_URL=
+REQUIRE_ADMIN_OTP=false
+# Explicit external demo hosts, comma separated. Empty prohibits external demo activation.
+DEMO_ALLOWED_HOSTS=
+# No AI provider selected. Structured search is clearly labeled in the interface.
+ASSISTANT_PROVIDER=structured
+# Encryption key for backup/restore; keep separately from encrypted archives.
+BACKUP_KEY=

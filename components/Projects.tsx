@@ -1,0 +1,180 @@
+"use client";
+
+import { useTheme, useTranslation } from "@/components/Preferences";
+import Link from "next/link";
+import { Icon } from "./Icon";
+import type { Row } from "@/server/db";
+import { useState } from "react";
+function themeImageSrc(src: string, theme: "light" | "dark") {
+  return theme === "light" && /^\/media\/uploads\/preview-[^/]+\.jpg$/.test(src)
+    ? src.replace(/\.jpg$/, "-light.jpg")
+    : src;
+}
+export function MediaImage({ src, alt }: { src: string; alt: string }) {
+  const tr = useTranslation(),
+    theme = useTheme(),
+    [failed, setFailed] = useState("");
+  const resolved = themeImageSrc(src, theme);
+  return failed === resolved ? (
+    <p className="notice" role="status">
+      {tr("تعذر تحميل الصورة.")} {alt}
+    </p>
+  ) : (
+    <img
+      className="project-detail-media"
+      src={resolved}
+      alt={alt}
+      loading="lazy"
+      onError={() => setFailed(resolved)}
+    />
+  );
+}
+export function ProjectVisual({ project: p }: { project: Row }) {
+  const tr = useTranslation();
+  const theme = useTheme();
+  const [failed, setFailed] = useState("");
+  const cover = p.media.find(
+    (m: Row) => m.kind === "image" && (m.image || m.url),
+  );
+  const baseSource = cover
+    ? cover.image
+      ? "/media/" + cover.image
+      : cover.url
+    : "";
+  const source = themeImageSrc(baseSource, theme);
+  return (
+    <div
+      className={`story-visual story-${p.business_area.slug}${p.offline_capable ? " story-offline" : ""}`}
+    >
+      {cover && source !== failed ? (
+        <img
+          className="story-cover"
+          src={source}
+          alt={tr(cover.alt)}
+          onError={() => setFailed(source)}
+          width="680"
+          height="480"
+          loading="lazy"
+        />
+      ) : (
+        <>
+          <div className="story-blueprint" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </div>
+          <div className="story-window">
+            <div className="story-window-bar">
+              <span>{tr(p.business_area.name)}</span>
+              <span aria-hidden="true">•••</span>
+            </div>
+            <div className="story-window-content">
+              <span className="story-emblem">
+                <Icon
+                  name={
+                    p.offline_capable
+                      ? "layers"
+                      : p.business_area.slug === "retail"
+                        ? "store"
+                        : "calendar"
+                  }
+                />
+              </span>
+              <strong>{tr(p.project_type.name)}</strong>
+              <div className="story-feature-list">
+                {p.features
+                  .filter((f: Row) => f.implemented)
+                  .map((f: Row) => (
+                    <span key={f.id}>
+                      <Icon name="check" />
+                      {tr(f.name)}
+                    </span>
+                  ))}
+              </div>
+            </div>
+          </div>
+          <span className="story-caption">
+            {tr("تصوّر للمميزات المسجلة، وليس لقطة للتطبيق")}
+          </span>
+        </>
+      )}
+    </div>
+  );
+}
+export function ProjectStory({ project: p }: { project: Row }) {
+  const tr = useTranslation();
+  const demo = p.demos.find((d: Row) => d.available);
+  return (
+    <article className="project-story">
+      <div className="story-copy">
+        <div className="story-meta">
+          <span>{tr(p.business_area.name)}</span>
+          <span className="badge">{tr(p.availability_label)}</span>
+        </div>
+        <h3>
+          <Link href={p.url}>{tr(p.name)}</Link>
+        </h3>
+        <p>{tr(p.problem).slice(0, 180)}</p>
+        <div className="story-platforms">
+          <Icon name="device" />
+          {p.platforms.map((t: Row) => (
+            <span key={t.id}>{tr(t.name)}</span>
+          ))}
+        </div>
+        {!!p.fixture && (
+          <p className="fixture-label">
+            {tr("مثال تطوير — ليس عرضًا تجاريًا")}
+          </p>
+        )}
+        <div className="story-actions">
+          <Link className="button" href={p.url}>
+            {tr("اكتشف المشروع")}
+            <Icon name="arrow" />
+          </Link>
+          {demo && (
+            <Link className="text-link" href={`/demos/${demo.id}/`}>
+              {tr("عن التجربة")}
+              <Icon name="external" />
+            </Link>
+          )}
+        </div>
+      </div>
+      <ProjectVisual project={p} />
+    </article>
+  );
+}
+export function ProjectCard({ project: p }: { project: Row }) {
+  const tr = useTranslation();
+  return (
+    <article className="project-card">
+      <ProjectVisual project={p} />
+      <div className="card-body">
+        <div className="meta">
+          <span>{tr(p.business_area.name)}</span>
+          <span className="badge">{tr(p.availability_label)}</span>
+        </div>
+        <h3>
+          <Link href={p.url}>{tr(p.name)}</Link>
+        </h3>
+        <p className="card-excerpt">{tr(p.problem).slice(0, 140)}</p>
+        {!!p.fixture && (
+          <p className="fixture-label">
+            {tr("مثال تطوير — ليس عرضًا تجاريًا")}
+          </p>
+        )}
+        <div className="actions">
+          <Link className="button" href={p.url}>
+            {tr("اكتشف المشروع")}
+            <Icon name="arrow" />
+          </Link>
+          <Link
+            className="text-link"
+            href={`/contact/?project=${p.id}&kind=${["ready", "customizable"].includes(p.availability) ? "customization" : "new_solution"}`}
+          >
+            {tr("ناقش احتياجك")}
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}

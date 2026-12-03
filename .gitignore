@@ -1,0 +1,26 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.sqlite3*
+/media/
+staticfiles/
+backups/
+artifacts/
+node_modules/
+.next/
+dist/
+.env.local
+.env.*
+!.env.example
+!.env.production.example
+deploy/private/
+data/
+*.tsbuildinfo
+# Uploaded media is runtime user data, but the bundled demo previews ship with the site.
+public/media/*
+!public/media/uploads/
+public/media/uploads/*
+!public/media/uploads/preview-*.jpg
+tmp/
+*.tmp

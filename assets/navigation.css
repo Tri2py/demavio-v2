@@ -1,0 +1,59 @@
+/* A clear brand / navigation / contact hierarchy, with an inline mobile drawer. */
+.demavio-header{padding:0;background:#05090feF;border-bottom:1px solid #23354c;position:relative;z-index:20}
+.demavio-header .header-inner{display:flex;align-items:center;gap:2rem;padding:1rem 0;min-height:92px;background:none;border:0;border-radius:0;box-shadow:none}
+.demavio-header .brand{display:flex;align-items:center;gap:.5rem;flex-shrink:0;text-decoration:none}
+.demavio-header .brand-mark{width:3.2rem;height:3.2rem;margin:0}.demavio-header .brand-wordmark{font-size:1.55rem;line-height:1.2;letter-spacing:-.045em}
+.demavio-header #primary-navigation{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex:1;padding:0;border:0}
+.nav-links{display:flex;align-items:center;gap:.2rem;padding:.3rem;margin-inline:auto;background:#0b1320;border:1px solid #24354b;border-radius:100px}
+.demavio-header .nav-links a:not(.button){display:flex;align-items:center;justify-content:center;gap:.6rem;min-height:44px;padding:.65rem .85rem;border-radius:100px;border:0;background:transparent;color:#aabed6;font-size:.78rem;font-weight:450;text-decoration:none;white-space:nowrap;line-height:1.6;transition:background 180ms,color 180ms}
+.demavio-header .nav-links a>.icon{display:none}.demavio-header .nav-links a:hover{color:#e9f8ff;background:#15243a}
+.demavio-header .nav-links a[aria-current=page]{color:#c3f5ff;background:#173759;box-shadow:inset 0 0 0 1px #33678d;font-weight:600}
+.demavio-header .nav-contact{flex-shrink:0;margin:0;border-radius:.7rem;padding:.7rem 1rem;min-height:48px;font-size:.8rem;line-height:1.7;box-shadow:0 4px 20px #0055ff20;white-space:nowrap}.demavio-header .nav-contact .icon{display:block;width:1.1rem;height:1.1rem}.demavio-header .nav-contact[aria-current=page]{outline:2px solid #6fdfff;outline-offset:3px}
+.demavio-header .nav-toggle{border:1px solid #355471;background:#101f32;color:#a7eaff;border-radius:.65rem;min-width:48px;min-height:46px;padding:.5rem .75rem;gap:.5rem}
+.demavio-header .nav-toggle[aria-expanded=true]{background:#163d64;border-color:#6adfff}.demavio-header .nav-toggle[aria-expanded=true] .icon{rotate:90deg}
+@media(min-width:901px) and (max-width:1100px){.demavio-header .header-inner{gap:1rem}.demavio-header .brand-wordmark{font-size:1.35rem}.demavio-header .brand-mark{width:2.7rem;height:2.7rem}.demavio-header #primary-navigation{gap:.75rem}.demavio-header .nav-links a:not(.button){font-size:.73rem;padding-inline:.65rem}.demavio-header .nav-contact{font-size:.73rem;padding-inline:.75rem}}
+@media(max-width:900px){
+ .demavio-header .header-inner,.mobile-nav-ready .demavio-header .header-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 1rem;padding:.7rem 0;min-height:76px;align-items:center}
+ .demavio-header .brand-wordmark{font-size:1.45rem}.demavio-header .brand-mark{width:2.9rem;height:2.9rem}.demavio-header .nav-toggle{font-size:.8rem}
+ .demavio-header #primary-navigation,.mobile-nav-ready .demavio-header #primary-navigation{grid-column:1/-1;display:flex;flex-direction:column;align-items:stretch;gap:.9rem;flex:none;padding:1rem 0 .3rem;margin-top:.7rem;border-top:1px solid #26394f;max-height:72svh;overflow-y:auto;overscroll-behavior:contain}
+ .demavio-header .nav-links{display:flex;flex-direction:column;align-items:stretch;gap:.3rem;margin:0;padding:.4rem;background:#0a1422;border:1px solid #273d55;border-radius:1rem}
+ .demavio-header .nav-links a:not(.button),.mobile-nav-ready .demavio-header .nav-links a:not(.button){min-height:50px;justify-content:flex-start;border-radius:.65rem;padding:.8rem 1rem;font-size:.9rem;background:transparent;color:#bdd0e5}
+ .demavio-header .nav-links a>.icon{display:block;width:1.25rem;height:1.25rem;color:#71b5de;flex:none}
+ .demavio-header .nav-links a[aria-current=page],.mobile-nav-ready .demavio-header .nav-links a[aria-current=page]{background:#153859;color:#bdedff;box-shadow:inset 0 0 0 1px #34688d}
+ .demavio-header .nav-links a:hover{background:#142b45}.demavio-header .nav-contact,.mobile-nav-ready .demavio-header #primary-navigation .nav-contact{width:100%;margin:0;min-height:50px;font-size:.9rem;justify-content:space-between;padding-inline:1.2rem;border-radius:.75rem}
+}
+@media(max-width:360px){.demavio-header .brand-wordmark{font-size:1.3rem}.demavio-header .brand-mark{width:2.5rem;height:2.5rem}.demavio-header .nav-toggle{font-size:.75rem;padding-inline:.6rem}}
+@media(prefers-reduced-motion:reduce){.demavio-header .nav-links a{transition:none}}
+
+/* Keep the navigation aligned with the fluid page content. */
+.demavio-header .header-inner{padding-inline:var(--page-gutter)}
+@media(min-width:901px){
+ .demavio-header #primary-navigation{min-width:0;flex-wrap:wrap}
+ .demavio-header .nav-links{min-width:0;flex-wrap:wrap;justify-content:center}
+}
+
+/* Mobile navigation: inset controls and a compact, readable disclosure. */
+@media(max-width:900px){
+ .demavio-header .header-inner,.mobile-nav-ready .demavio-header .header-inner{padding:.75rem var(--page-gutter);min-height:76px;gap:0 .75rem}
+ .demavio-header .brand{justify-self:start;gap:.4rem;min-height:44px}
+ .demavio-header .brand-mark{width:44px;height:44px}
+ .demavio-header .brand-wordmark{font-size:1.35rem}
+ .demavio-header .nav-toggle{position:relative;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;min-width:46px;padding:0;border-radius:14px;background:#141a22;border-color:#303b49;color:#d7e8f5;box-shadow:none}
+ .demavio-header .nav-toggle>span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .demavio-header .nav-toggle>.icon{width:22px;height:22px}
+ .demavio-header .nav-toggle[aria-expanded=true]{background:#192a3e;border-color:#5784aa}
+ .demavio-header .nav-toggle[aria-expanded=true]>.icon{visibility:hidden}
+ .demavio-header .nav-toggle[aria-expanded=true]::before,.demavio-header .nav-toggle[aria-expanded=true]::after{content:'';position:absolute;inset:50% auto auto 50%;width:20px;height:2px;border-radius:2px;background:currentColor;opacity:1;transform:translate(-50%,-50%) rotate(45deg)}
+ .demavio-header .nav-toggle[aria-expanded=true]::after{transform:translate(-50%,-50%) rotate(-45deg)}
+ .demavio-header #primary-navigation,.mobile-nav-ready .demavio-header #primary-navigation{padding:.75rem 0 .25rem;margin-top:.75rem;gap:.75rem;border-color:#28323d;max-height:calc(100svh - 104px);scrollbar-width:thin}
+ .demavio-header .nav-links{padding:.35rem;border-radius:16px;background:#10151c;border-color:#293440;gap:.2rem}
+ .demavio-header .nav-links a:not(.button),.mobile-nav-ready .demavio-header .nav-links a:not(.button){min-height:52px;padding:.75rem .9rem;font-size:.85rem;color:#c7d0dc;background:transparent;gap:.8rem;border-radius:11px}
+ .demavio-header .nav-links a[aria-current=page],.mobile-nav-ready .demavio-header .nav-links a[aria-current=page]{background:#1b3049;color:#edf7ff;box-shadow:inset 0 0 0 1px #34516f}
+ .demavio-header .nav-links a>.icon{color:#8fcfef}
+ .demavio-header .nav-contact,.mobile-nav-ready .demavio-header #primary-navigation .nav-contact{min-height:52px;margin:0;border-radius:12px;font-size:.85rem}
+ .demavio-header #primary-navigation .nav-contact .icon{display:block}
+}
+@media(max-width:900px) and (prefers-reduced-motion:no-preference){
+ .demavio-header #primary-navigation:not([hidden]){animation:mobile-menu-in 180ms ease-out}
+ @keyframes mobile-menu-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+}

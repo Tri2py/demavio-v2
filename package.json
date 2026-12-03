@@ -1,0 +1,47 @@
+{
+  "name": "demavio",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1 --port 3001",
+    "build": "next build && node scripts/build-workers.mjs",
+    "start": "node scripts/start-production.mjs",
+    "start:host": "node scripts/start-production.mjs --host",
+    "db:export": "node scripts/export-deployment-db.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/backend.test.ts",
+    "db:import": "node scripts/import-postgres.mjs",
+    "admin:create": "tsx scripts/create-admin.ts",
+    "db:migrate": "node scripts/migrate-postgres.mjs",
+    "admin:password": "tsx scripts/admin-password.ts",
+    "db:local": "node scripts/local-postgres.mjs",
+    "email:check": "node scripts/check-email.mjs",
+    "maintenance": "tsx scripts/maintenance.ts",
+    "maintenance:watch": "tsx scripts/maintenance.ts --watch --check-demos --backup",
+    "backup": "tsx scripts/backup.ts",
+    "backup:check": "tsx scripts/check-backup.ts"
+  },
+  "dependencies": {
+    "next": "^16.4.6",
+    "nodemailer": "^10.1.1",
+    "pg": "^8.23.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.10",
+    "@types/node": "^22.0.0",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "embedded-postgres": "^18.4.0-beta.17",
+    "prettier": "^3.9.10",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  }
+}

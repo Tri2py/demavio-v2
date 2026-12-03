@@ -1,0 +1,25 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "project_id": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Project Id"
+    },
+    "summary": {
+      "default": "",
+      "maxLength": 280,
+      "title": "Summary",
+      "type": "string"
+    }
+  },
+  "title": "WhatsAppInput",
+  "type": "object"
+}

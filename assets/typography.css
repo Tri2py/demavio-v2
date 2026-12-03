@@ -1,0 +1,38 @@
+/* Local variable families. Manrope covers Latin; Alexandria shapes Arabic. */
+@font-face{font-family:'Alexandria';src:url('fonts/Alexandria-Variable.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:'Manrope';src:url('fonts/Manrope-Variable.woff2') format('woff2');font-style:normal;font-weight:200 800;font-display:swap}
+:root{--font-arabic:'Alexandria',Tahoma,sans-serif;--font-latin:'Manrope',Arial,sans-serif;--font-body:'Manrope','Alexandria',Tahoma,sans-serif}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:var(--font-body);font-weight:400;line-height:1.9;font-kerning:normal;font-synthesis:none}
+h1,h2,h3,h4{font-family:var(--font-body);font-weight:650;letter-spacing:normal;line-height:1.55;text-wrap:balance}
+p{line-height:1.95}button,input,textarea,select{font-family:var(--font-body)}
+button,.button,strong,b{font-weight:600}.field label{font-weight:500}
+.brand-wordmark,.footer-lockup strong,.footer-brand>strong,.sculpture-signature,.footer-signature,.page-loader bdi{font-family:var(--font-latin);font-weight:750;letter-spacing:-.045em}
+.brand small{font-family:var(--font-arabic);font-weight:400;letter-spacing:normal;line-height:1.8}
+.studio-hero .showcase-copy h1{font-size:clamp(2.8rem,4.6vw,4.4rem);font-weight:700;line-height:1.45;letter-spacing:normal}
+.studio-hero .showcase-lead{font-size:1rem;line-height:2.05;font-weight:350}
+.story-copy h3{font-weight:600;line-height:1.7}.story-copy>p{font-weight:350;line-height:2.05}
+.guided-workshop .guided-copy h2,.journey-editorial .section-heading h2{font-weight:650;line-height:1.65}
+.footer-invitation h2{font-weight:650;line-height:1.5}
+.header nav a:not(.button){font-weight:500;font-size:.82rem}
+.badge,.meta,.story-meta{font-weight:450;line-height:1.8}.fixture-label{line-height:1.9}
+.featured-choice,.studio-hero .featured-choice{font-weight:450;line-height:1.9}
+.story-feature-list>span,.board-features>span{line-height:1.8}.story-caption,.board-caption{line-height:1.9}
+.workshop-plan li{line-height:1.95}.workshop-message blockquote{font-weight:400;line-height:2}
+.reading-panel p,.prose p,.chat-message{line-height:2.05}
+input[type=email],input[type=tel],input[type=url]{font-family:var(--font-latin)}
+.form-progress,#saved-reference,.pagination{font-variant-numeric:tabular-nums}
+@media(max-width:700px){
+ body{font-size:1rem;line-height:1.95}.studio-hero .showcase-copy h1{font-size:clamp(2.1rem,8vw,3.25rem);line-height:1.55}.studio-hero .showcase-lead{font-size:.93rem;line-height:2}
+ .page-intro h1{font-size:clamp(1.65rem,6.7vw,2.2rem);line-height:1.65}
+ .portfolio-stories .section-heading h2,.guided-workshop .guided-copy h2,.journey-editorial .section-heading h2{font-size:1.8rem;line-height:1.7}
+ .story-copy h3{font-size:1.3rem;line-height:1.8}.story-copy>p{font-size:.92rem;line-height:2}
+ .footer-invitation h2{font-size:2.45rem;line-height:1.55}
+ .brand-wordmark{font-size:1.25rem}.brand small{font-size:.58rem}
+ .studio-hero .featured-choice{font-size:.66rem;line-height:1.9}.studio-hero .featured-body h3{font-size:1.1rem;line-height:1.8}
+ .story-actions .button,.story-actions .text-link{font-size:.82rem}
+ .form-panel button,.conversation-panel form>button,.requirements-panel form>button{font-size:.85rem;line-height:1.8}
+ .footer-signature{font-size:clamp(3.6rem,19vw,7.5rem)}
+}
+@media(min-width:701px){.studio-hero .showcase-copy h1{font-size:clamp(2.6rem,4vw,3.6rem)}}
+@media(max-width:420px){.studio-hero .showcase-actions{grid-template-columns:1fr}.studio-hero .showcase-actions .button{font-size:.9rem;min-height:50px}}

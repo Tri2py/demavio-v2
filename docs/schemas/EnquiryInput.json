@@ -1,0 +1,127 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "idempotency_key": {
+      "format": "uuid",
+      "title": "Idempotency Key",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "purchase",
+        "customization",
+        "new_solution",
+        "maintenance",
+        "general"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "source": {
+      "default": "direct",
+      "enum": [
+        "direct",
+        "project",
+        "assistant",
+        "services"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "name": {
+      "maxLength": 120,
+      "minLength": 2,
+      "title": "Name",
+      "type": "string"
+    },
+    "email": {
+      "default": "",
+      "maxLength": 254,
+      "title": "Email",
+      "type": "string"
+    },
+    "phone": {
+      "default": "",
+      "maxLength": 30,
+      "title": "Phone",
+      "type": "string"
+    },
+    "business": {
+      "default": "",
+      "maxLength": 200,
+      "title": "Business",
+      "type": "string"
+    },
+    "problem": {
+      "default": "",
+      "maxLength": 4000,
+      "title": "Problem",
+      "type": "string"
+    },
+    "summary": {
+      "maxLength": 6000,
+      "minLength": 5,
+      "title": "Summary",
+      "type": "string"
+    },
+    "budget": {
+      "default": "",
+      "maxLength": 120,
+      "title": "Budget",
+      "type": "string"
+    },
+    "timing": {
+      "default": "",
+      "maxLength": 120,
+      "title": "Timing",
+      "type": "string"
+    },
+    "project_ids": {
+      "items": {
+        "type": "integer"
+      },
+      "maxItems": 3,
+      "title": "Project Ids",
+      "type": "array"
+    },
+    "consent": {
+      "const": true,
+      "title": "Consent",
+      "type": "boolean"
+    },
+    "reviewed": {
+      "const": true,
+      "title": "Reviewed",
+      "type": "boolean"
+    },
+    "conversation_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Conversation Id"
+    },
+    "conversation_token": {
+      "default": "",
+      "maxLength": 100,
+      "title": "Conversation Token",
+      "type": "string"
+    }
+  },
+  "required": [
+    "idempotency_key",
+    "kind",
+    "name",
+    "summary",
+    "consent",
+    "reviewed"
+  ],
+  "title": "EnquiryInput",
+  "type": "object"
+}
