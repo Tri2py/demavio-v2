@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { createStaff } from "@/server/staff";
 import { requireStaff, authorizeStaff, currentStaff } from "@/server/auth";
 import { randomUUID } from "node:crypto";
@@ -57,6 +57,7 @@ import {
   sendTelegramTestNotification,
 } from "@/server/telegram";
 export const runtime = "nodejs";
+export const maxDuration = 60;
 export const dynamic = "force-dynamic";
 function sessionCookieOptions(req: NextRequest) {
   const secure =
@@ -407,15 +408,18 @@ terms
         await audit("assistant_message", c.id);
         return result;
       });
-      const staffUser = session ? await currentStaff(session) : null;
-      const text = d.message.trim() || "Updated structured requirements";
-      await sendTelegramNotification({
-        sender: senderFromUser(staffUser),
-        type: "Guided Assistant Message",
-        subject: `Conversation ${d.conversation_id.slice(0, 8)}`,
-        message: text,
-        pageUrl: "/assistant/",
-      });
+      const notify = async () => {
+        const staffUser = session ? await currentStaff(session) : null;
+        await sendTelegramNotification({
+          sender: senderFromUser(staffUser),
+          type: "Guided Assistant Message",
+          subject: `Conversation ${d.conversation_id.slice(0, 8)}`,
+          message: d.message.trim() || "Updated structured requirements",
+          pageUrl: "/assistant/",
+        });
+      };
+      if (process.env.NODE_ENV === "test") await notify();
+      else after(notify);
       return reply(output);
     }
     if (route === "assistant/handoff" && write) {

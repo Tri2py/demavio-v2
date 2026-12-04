@@ -24,6 +24,33 @@ export function redactContacts(value: string) {
 // No goal, consent, skipped questions, project IDs, URLs, or commercial claims
 // can be supplied by the model. Null means no update; empty arrays preserve history.
 export const extractionSchema = requirementsSchema.omit({ goal: true, skipped_fields: true }).extend({ solution: solutionSchema.nullable().default(null) });
+function normalizeZaiOutput(value: unknown) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+  const output = { ...value } as Record<string, unknown>;
+  if (Number.isSafeInteger(output.users)) output.users = String(output.users);
+  for (const field of ["platforms", "feature_terms"]) {
+    if (output[field] === null) output[field] = [];
+  }
+  if (output.solution && typeof output.solution === "object" && !Array.isArray(output.solution)) {
+    const solution = { ...output.solution } as Record<string, unknown>;
+    for (const [field, limit] of Object.entries({
+      proposed_features: 6, workflow: 5, implementation_steps: 5,
+      expected_benefits: 4, assumptions: 4, open_questions: 2,
+    })) {
+      const entries = solution[field];
+      if (Array.isArray(entries))
+        solution[field] = entries.slice(0, limit).map(entry =>
+          typeof entry === "string" ? entry.slice(0, 180) : entry,
+        );
+      else if (entries == null && (field === "assumptions" || field === "open_questions"))
+        solution[field] = [];
+    }
+    if (typeof solution.title === "string") solution.title = solution.title.slice(0, 140);
+    if (typeof solution.description === "string") solution.description = solution.description.slice(0, 700);
+    output.solution = solution;
+  }
+  return output;
+}
 export type ProviderStatus = "not_configured" | "consent_required" | "ready" | "unavailable" | "quota_exceeded" | "not_used";
 async function extract(
   provider: AssistantProvider | null,
@@ -67,7 +94,7 @@ async function extract(
             model, max_tokens: 3000, thinking: { type: "disabled" },
             response_format: { type: "json_object" },
             messages: [
-              { role: "system", content: prompt + "\nJSON schema: " + JSON.stringify(schema) },
+              { role: "system", content: prompt + "\nReturn a single flat JSON object with the fields from the schema. Put the proposal only inside solution. Use strings for users and all list items. Use empty arrays when there are no assumptions or questions. JSON schema: " + JSON.stringify(schema) },
               { role: "user", content: input },
             ],
           }),
@@ -110,7 +137,8 @@ async function extract(
           ?.filter((p: { thought?: boolean }) => !p.thought)
           .map((p: { text?: string }) => p.text || "").join("");
     if (typeof raw !== "string") return { status: "unavailable" };
-    const { solution, ...extracted } = extractionSchema.parse(JSON.parse(raw));
+    const parsed = JSON.parse(raw);
+    const { solution, ...extracted } = extractionSchema.parse(isZai ? normalizeZaiOutput(parsed) : parsed);
     const merged = { ...previous };
     for (const [key, value] of Object.entries(extracted)) {
       if (value !== null && (!Array.isArray(value) || value.length > 0))
@@ -121,6 +149,7 @@ async function extract(
   } catch (error) {
     if (process.env.NODE_ENV !== "test") console.warn("Assistant provider request failed", { provider,
       model, reason: controller.signal.aborted ? "deadline" : error instanceof z.ZodError ? "invalid_output" : "transport_or_output",
+      ...(error instanceof z.ZodError ? { issues: error.issues.map(({ path, code }) => ({ field: typeof path[0] === "string" && Object.hasOwn(extractionSchema.shape, path[0]) ? path[0] : "unknown", code })) } : {}),
     });
     return { status: "unavailable" };
   }

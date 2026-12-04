@@ -3,7 +3,7 @@ import { translator } from "@/server/translations";
 export async function post(path: string, data: unknown) {
   const tr = translator(document.documentElement.lang === "en" ? "en" : "ar");
   const controller = new AbortController(),
-    timer = setTimeout(() => controller.abort(), path.startsWith("assistant/")?35000:15000);
+    timer = setTimeout(() => controller.abort(), path === "assistant/message" ? 45000 : path.startsWith("assistant/") ? 35000 : 15000);
   try {
     const response = await fetch("/api/v1/" + path + "/", {
       method: "POST",
