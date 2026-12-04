@@ -4,17 +4,45 @@ import { useTheme, useTranslation } from "@/components/Preferences";
 import Link from "next/link";
 import { Icon } from "./Icon";
 import type { Row } from "@/server/db";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 function themeImageSrc(src: string, theme: "light" | "dark") {
   return theme === "light" && /^\/media\/uploads\/preview-[^/]+\.jpg$/.test(src)
     ? src.replace(/\.jpg$/, "-light.jpg")
     : src;
 }
+
+function useProjectImageSource(src: string) {
+  const preferred = themeImageSrc(src, useTheme());
+  const [displayed, setDisplayed] = useState({ original: src, url: preferred });
+  const visible = displayed.original === src ? displayed.url : preferred;
+
+  useEffect(() => {
+    if (preferred === visible) return;
+
+    const nextImage = new Image();
+    nextImage.src = preferred;
+    let current = true;
+
+    // Keep the current image visible until its replacement is ready to paint.
+    nextImage.decode().then(
+      () => {
+        if (current) setDisplayed({ original: src, url: preferred });
+      },
+      () => {},
+    );
+
+    return () => {
+      current = false;
+    };
+  }, [preferred, src, visible]);
+
+  return visible;
+}
+
 export function MediaImage({ src, alt }: { src: string; alt: string }) {
   const tr = useTranslation(),
-    theme = useTheme(),
     [failed, setFailed] = useState("");
-  const resolved = themeImageSrc(src, theme);
+  const resolved = useProjectImageSource(src);
   return failed === resolved ? (
     <p className="notice" role="status">
       {tr("تعذر تحميل الصورة.")} {alt}
@@ -31,7 +59,6 @@ export function MediaImage({ src, alt }: { src: string; alt: string }) {
 }
 export function ProjectVisual({ project: p }: { project: Row }) {
   const tr = useTranslation();
-  const theme = useTheme();
   const [failed, setFailed] = useState("");
   const cover = p.media.find(
     (m: Row) => m.kind === "image" && (m.image || m.url),
@@ -41,7 +68,7 @@ export function ProjectVisual({ project: p }: { project: Row }) {
       ? "/media/" + cover.image
       : cover.url
     : "";
-  const source = themeImageSrc(baseSource, theme);
+  const source = useProjectImageSource(baseSource);
   return (
     <div
       className={`story-visual story-${p.business_area.slug}${p.offline_capable ? " story-offline" : ""}`}
