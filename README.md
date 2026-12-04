@@ -48,6 +48,10 @@ Use the Supabase project's PostgreSQL connection string as the server-only `DATA
 
 Set `PUBLIC_ORIGIN` to the final HTTPS origin. Mount persistent storage for `MEDIA_ROOT` if staff upload project media, and set `BACKUP_KEY` before running the maintenance worker. Configure SMTP if password recovery will be available to staff.
 
+On Vercel, use a protected Preview deployment for the `staging` branch. Set `DATABASE_SSL_CA` to the Supabase CA PEM and keep the connection URL and credentials server-only. For persistent media on a filesystem that cannot be written at runtime, configure `SUPABASE_URL`, `SUPABASE_MEDIA_BUCKET`, and `SUPABASE_STORAGE_KEY` with a private bucket. Back up this bucket separately from the application's local filesystem backup. Vercel's function request-size limit applies to uploads proxied through the admin endpoint.
+
+Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` for website notifications. Store the same values in GitHub Actions secrets to receive commit summaries when `main`, `staging`, or a version tag is pushed.
+
 ## Validation
 
 ```powershell

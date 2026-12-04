@@ -1,0 +1,52 @@
+name: Telegram website updates
+
+on:
+  push:
+    branches: [main, staging]
+    tags: ["v*"]
+
+permissions: {}
+
+jobs:
+  notify:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Notify the Demavio Telegram chat
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync } from "node:fs";
+
+          const { TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, GITHUB_EVENT_PATH, GITHUB_SERVER_URL, GITHUB_REPOSITORY } = process.env;
+          if (!/^\d{5,}:[A-Za-z0-9_-]{20,}$/.test(TELEGRAM_BOT_TOKEN ?? "") ||
+              !/^-?\d{5,20}$/.test(TELEGRAM_CHAT_ID ?? "")) {
+            console.error("Configure the Telegram bot token and chat ID in GitHub Actions secrets.");
+            process.exit(1);
+          }
+          const event = JSON.parse(readFileSync(GITHUB_EVENT_PATH, "utf8"));
+          const commits = (event.commits ?? []).slice(-10).map(({ id, message }) =>
+            `• ${id.slice(0, 7)} ${message.split(/\r?\n/, 1)[0].slice(0, 220)}`);
+          const commitUrl = `${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit/${event.after}`;
+          const text = [
+            "Demavio website update",
+            event.ref.replace(/^refs\/(?:heads|tags)\//, ""),
+            ...commits,
+            commitUrl,
+          ].join("\n");
+
+          const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text }),
+            signal: AbortSignal.timeout(15000),
+          }).catch(() => null);
+          const result = await response?.json().catch(() => null);
+          if (!response?.ok || !result?.ok) {
+            console.error(`Telegram delivery failed (HTTP ${response?.status ?? "unavailable"}).`);
+            process.exit(1);
+          }
+          JS

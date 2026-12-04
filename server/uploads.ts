@@ -31,6 +31,25 @@ export const mediaTypes: Record<string, string> = {
   ".mp4": "video/mp4",
   ".webm": "video/webm",
 };
+
+function mediaStorage(path: string, authenticatedRead = false) {
+  const bucket = process.env.SUPABASE_MEDIA_BUCKET;
+  if (!bucket) return;
+  const origin = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_STORAGE_KEY;
+  if (!origin || !key) throw new Error("Supabase media storage is not configured");
+  const base = new URL(origin);
+  if (base.protocol !== "https:") throw new Error("Supabase Storage requires HTTPS");
+  const objectPath = [bucket, ...path.split("/")].map(encodeURIComponent).join("/");
+  const endpoint = authenticatedRead ? "object/authenticated" : "object";
+  return {
+    url: new URL(`/storage/v1/${endpoint}/${objectPath}`, base),
+    headers: {
+      apikey: key,
+      ...(key.startsWith("eyJ") ? { Authorization: `Bearer ${key}` } : {}),
+    },
+  };
+}
 export function detectMedia(bytes: Uint8Array) {
   const b = Buffer.from(bytes);
   if (
@@ -69,16 +88,39 @@ export async function storeUpload(file: File) {
   if (type.kind === "image" && buffer.length > 5 * 1024 * 1024)
     throw new ServiceError("file_too_large", "الحد الأقصى للصورة 5MB.", 413);
   const path = `uploads/${randomUUID()}.${type.ext}`;
-  await mkdir(dirname(resolveMedia(path)), { recursive: true });
-  await writeFile(resolveMedia(path), buffer, { flag: "wx" });
+  const storage = mediaStorage(path);
+  if (storage) {
+    const response = await fetch(storage.url, {
+      method: "POST",
+      headers: { ...storage.headers, "Content-Type": type.mime },
+      body: new Uint8Array(buffer),
+      signal: AbortSignal.timeout(30_000),
+    });
+    await response.body?.cancel();
+    if (!response.ok) throw new Error("Supabase media upload failed");
+  } else {
+    const target = resolveMedia(path);
+    await mkdir(dirname(target), { recursive: true });
+    await writeFile(target, buffer, { flag: "wx" });
+  }
   return { path, url: `/media/${path}`, kind: type.kind };
 }
 export async function readMedia(path: string) {
+  const target = resolveMedia(path);
   const mime = mediaTypes[extname(path).toLowerCase()];
   if (!mime)
     throw new ServiceError("invalid_media", "نوع الملف غير صالح.", 404);
-  return {
-    bytes: await readFile(/* turbopackIgnore: true */ resolveMedia(path)),
-    mime,
-  };
+  const storage = mediaStorage(path, true);
+  if (storage) {
+    const response = await fetch(storage.url, {
+      headers: storage.headers,
+      cache: "no-store",
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (response.ok) return { bytes: Buffer.from(await response.arrayBuffer()), mime };
+    await response.body?.cancel();
+    if (response.status !== 404 && response.status !== 400)
+      throw new Error("Supabase media read failed");
+  }
+  return { bytes: await readFile(/* turbopackIgnore: true */ target), mime };
 }

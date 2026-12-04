@@ -17,8 +17,15 @@ export function db() {
   if (!process.env.DATABASE_URL)
     throw new Error("Set DATABASE_URL and run npm run db:migrate.");
   if (globals.demavioPool) return globals.demavioPool;
+  const ca = process.env.DATABASE_SSL_CA?.replaceAll("\\n", "\n").trim();
+  const url = new URL(process.env.DATABASE_URL);
+  if (ca) {
+    for (const option of ["ssl", "sslmode", "sslcert", "sslkey", "sslrootcert", "uselibpqcompat"])
+      url.searchParams.delete(option);
+  }
   const pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
+    connectionString: url.href,
+    ...(ca ? { ssl: { ca, rejectUnauthorized: true } } : {}),
     max: 10,
     connectionTimeoutMillis: 10000,
     idleTimeoutMillis: 30000,
