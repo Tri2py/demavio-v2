@@ -33,7 +33,7 @@ import {
   handoffSchema,
 } from "@/server/contracts";
 import { workflow } from "@/server/assistant";
-import { geminiConfigured } from "@/server/assistant-provider";
+import { assistantMode, configuredAssistantProvider } from "@/server/assistant-provider";
 import { solutionSchema } from "@/server/solution";
 import { requestKind } from "@/server/discovery";
 import { saveProject, saveContent, saveSettings } from "@/server/admin";
@@ -129,7 +129,7 @@ async function handler(
         primary_color: s.primary_color,
         assistant_enabled: !!s.assistant_enabled,
         demos_enabled: !!s.demos_enabled,
-        assistant_mode: geminiConfigured() ? "gemini_assisted" : "structured_search",
+        assistant_mode: assistantMode(),
         whatsapp_available: !!s.whatsapp_number,
         language:
           req.cookies.get("demavio_locale")?.value === "en" ? "en" : "ar",
@@ -325,11 +325,17 @@ terms
       await rateLimit("assistant:start:global", 200, 3600);
       const id = randomUUID(),
         secret = token();
+      const provider = configuredAssistantProvider();
+      const consentProvider = d.external_ai_consent && provider &&
+        (d.external_ai_provider === provider || (!d.external_ai_provider && provider === "gemini"))
+        ? provider : null;
+      const legacyConsent = d.external_ai_consent && !d.external_ai_provider && !provider;
       await insert("platform_app_conversation", {
         id: id.replaceAll("-", ""),
         token_hash: hash(secret),
         consent: 1,
-        external_ai_consent: +d.external_ai_consent,
+        external_ai_consent: Number(Boolean(consentProvider) || legacyConsent),
+        external_ai_provider: consentProvider,
         requirements: JSON.stringify(
           requirementsSchema.parse({ goal: d.goal }),
         ),
@@ -342,7 +348,7 @@ terms
       return reply({
         conversation_id: id,
         token: secret,
-        mode: geminiConfigured() && d.external_ai_consent ? "gemini_assisted" : "structured_search",
+        mode: assistantMode(consentProvider),
         prompt: "صف نشاطك والمشكلة التي تريد حلها.",
       });
     }
@@ -363,6 +369,9 @@ terms
           d.conversation_id.replaceAll("-", ""),
         );
         const c = await verifyConversation(d.conversation_id, d.token);
+        const provider = configuredAssistantProvider();
+        const hasProviderConsent = Boolean(c.external_ai_consent && provider &&
+          provider === (c.external_ai_provider ?? "gemini"));
         if (c.message_count >= s.assistant_conversation_limit)
           throw new ServiceError(
             "limit",
@@ -374,7 +383,7 @@ terms
           d.message,
           d.requirements,
           req.cookies.get("demavio_locale")?.value === "en" ? "en" : "ar",
-          !!c.external_ai_consent,
+          hasProviderConsent,
           solutionSchema.safeParse(JSON.parse(c.solution || "null")).data || null,
         );
         await run(

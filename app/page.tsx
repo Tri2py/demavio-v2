@@ -7,7 +7,7 @@ import { Icon } from "@/components/Icon";
 import { ProjectCard } from "@/components/Projects";
 import { HomeSections } from "@/components/HomeSections";
 import { HomeHeroInteractive } from "@/components/HomeHeroInteractive";
-import { geminiConfigured } from "@/server/assistant-provider";
+import { configuredAssistantProvider } from "@/server/assistant-provider";
 
 export default async function Home() {
   const [tr, catalog, terms, testimonials] = await Promise.all([
@@ -165,7 +165,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <HomeSections externalAI={geminiConfigured()} />
+      <HomeSections externalAI={Boolean(configuredAssistantProvider())} />
 
       {testimonials.length > 0 && (
         <section className="lp-section lp-testimonials" aria-label={tr("شهادات معتمدة")}>

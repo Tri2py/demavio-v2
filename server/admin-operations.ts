@@ -6,7 +6,7 @@ import { projects, settings } from "./catalog";
 import { projectSchema, saveProject } from "./admin";
 import { readTranslations } from "./content";
 import { workflow } from "./assistant";
-import { geminiConfigured } from "./assistant-provider";
+import { assistantMode } from "./assistant-provider";
 import { getTelegramAdminStatus } from "./telegram";
 import { requirementsSchema, states } from "./contracts";
 
@@ -236,7 +236,7 @@ export async function operationsSummary(user: Row) {
     services: {
       email: !!(process.env.SMTP_HOST && process.env.SMTP_FROM),
       whatsapp: !!site.whatsapp_number,
-      assistant: geminiConfigured() ? "gemini_assisted" : "structured_search",
+      assistant: assistantMode(),
       privacy_approved: !!site.privacy_approved,
       demo_hosts: !!process.env.DEMO_ALLOWED_HOSTS,
     },

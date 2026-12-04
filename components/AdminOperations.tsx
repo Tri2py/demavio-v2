@@ -571,8 +571,8 @@ export function OperationsPanel({
             </ul>
             <p>
               {tr(
-                data.services.assistant === "gemini_assisted"
-                  ? "Gemini مضبوط لفهم احتياجات الزوار بعد موافقتهم، مع بحث محلي بديل وحدود استخدام يومية."
+                ["gemini_assisted", "zai_assisted"].includes(data.services.assistant)
+                  ? "المساعد الذكي متصل ويعمل بعد موافقة الزائر، مع بحث محلي بديل وحدود استخدام يومية."
                   : "المساعد يعمل حاليًا بالبحث المنظم. الربط الخارجي يؤجل حتى اختيار المزوّد وإعداد مفاتيحه في الخادم.",
               )}
             </p>

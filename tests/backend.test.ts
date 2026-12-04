@@ -54,6 +54,7 @@ before(async () => {
   await pg.exec(readFileSync("db/migrations/003_assistant_provider_consent.sql", "utf8"));
   await pg.exec(readFileSync("db/migrations/004_assistant_solution.sql", "utf8"));
   await pg.exec(readFileSync("db/migrations/005_telegram_notifications.sql", "utf8"));
+  await pg.exec(readFileSync("db/migrations/006_assistant_consent_provider.sql", "utf8"));
   const sqlite = new DatabaseSync(resolve(process.env.DEMAVIO_TEST_SQLITE_PATH || "data/demavio.sqlite"), {
     readOnly: true,
   });
@@ -1099,6 +1100,51 @@ test("Gemini opt-in is persisted and cannot be overridden by message payload", a
   assert.equal((await one("SELECT external_ai_consent FROM platform_app_conversation WHERE id=?", noConsent.conversation_id.replaceAll("-", "")))!.external_ai_consent, 0);
   const override = await call("assistant/message", {conversation_id:noConsent.conversation_id,token:noConsent.token,message:"hello", external_ai_consent:true});
   assert.equal(override.status, 400);
+});
+
+test("Z.ai requires consent for Z.ai and redacts contact details before generating a response", async () => {
+  const priorProvider = process.env.ASSISTANT_PROVIDER;
+  const priorKey = process.env.ZAI_API_KEY;
+  process.env.ASSISTANT_PROVIDER = "zai";
+  process.env.ZAI_API_KEY = "synthetic-test-key";
+  let calls = 0;
+  const transport = mock.method(globalThis, "fetch", async (url: string, options: RequestInit) => {
+    assert.equal(url, "https://api.z.ai/api/paas/v4/chat/completions");
+    calls++;
+    assert.equal(new Headers(options.headers).get("Authorization"), "Bearer synthetic-test-key");
+    const request = JSON.parse(String(options.body));
+    assert.equal(request.response_format.type, "json_object");
+    assert.doesNotMatch(request.messages[1].content, /owner@example\.test|963944123456/);
+    return Response.json({ choices: [{
+      finish_reason: "stop",
+      message: { content: JSON.stringify({ problem: "Track repairs", offline: true }) },
+    }] });
+  });
+  const call = async (route: string, body: object) => POST(new NextRequest(`http://127.0.0.1:3000/api/v1/${route}/`, {
+    method: "POST", headers: { origin: process.env.PUBLIC_ORIGIN!, "content-type": "application/json" },
+    body: JSON.stringify(body),
+  }), { params: Promise.resolve({ path: route.split("/") }) });
+  try {
+    for (const provider of [undefined, "gemini", "zai"]) {
+      const start = await (await call("assistant/start", {
+        consent: true, external_ai_consent: true, external_ai_provider: provider,
+      })).json();
+      const reply = await (await call("assistant/message", {
+        conversation_id: start.conversation_id, token: start.token,
+        message: "Track repairs, owner@example.test +963944123456",
+      })).json();
+      assert.equal(reply.mode, provider === "zai" ? "zai_assisted" : "structured_search");
+      assert.equal(reply.provider_status, provider === "zai" ? "ready" : "consent_required");
+    }
+    assert.equal(calls, 1);
+  } finally {
+    transport.mock.restore();
+    if (priorProvider === undefined) delete process.env.ASSISTANT_PROVIDER;
+    else process.env.ASSISTANT_PROVIDER = priorProvider;
+    if (priorKey === undefined) delete process.env.ZAI_API_KEY;
+    else process.env.ZAI_API_KEY = priorKey;
+    await run("DELETE FROM node_limits WHERE key LIKE 'zai:daily:%'");
+  }
 });
 
 test("Gemini extracts dialect needs while server keeps projects authoritative and contact text private", async () => {

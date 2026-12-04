@@ -4,7 +4,7 @@ import type { Row } from "./db";
 import { translator, type Locale } from "./translations";
 import { localizeContent } from "./content";
 import { normalizeText, mentions, offlineRequirement } from "./discovery";
-import { extractWithGemini, type ProviderStatus } from "./assistant-provider";
+import { assistantMode, extractWithAssistant, type ProviderStatus } from "./assistant-provider";
 import { solutionBrief, type Solution } from "./solution";
 export const normalize = normalizeText;
 export async function workflow(
@@ -119,7 +119,7 @@ export async function workflow(
   let providerStatus: ProviderStatus = "not_used";
   let solution: Solution | null = null;
   if (!explicit) {
-    const extraction = await extractWithGemini(requirementsSchema.parse(previous), message, Object.keys(features), externalConsent, locale, previousSolution);
+    const extraction = await extractWithAssistant(requirementsSchema.parse(previous), message, Object.keys(features), externalConsent, locale, previousSolution);
     providerStatus = extraction.status;
     solution = extraction.solution || null;
     if (extraction.requirements) r = extraction.requirements;
@@ -242,7 +242,7 @@ export async function workflow(
   ask("timing", r.timing, "هل لديك موعد مستهدف؟");
   const summary = `النشاط: ${r.business || "غير معروف"}\nالمشكلة: ${r.problem || "غير معروفة"}\nالطريقة الحالية: ${r.workflow || "غير معروفة"}\nالمستخدمون: ${r.users || "غير معروف"}\nالمنصات: ${r.platforms.join("، ") || "غير معروفة"}\nدون اتصال: ${r.offline === null ? "غير معروف" : r.offline ? "ضروري" : "غير ضروري"}\nالتكاملات: ${r.integrations || "غير معروفة"}\nالموعد: ${r.timing || "غير محدد"}\nالميزانية: ${r.budget || "غير محددة"}`;
   const result = {
-    mode: providerStatus === "ready" ? "gemini_assisted" : "structured_search",
+    mode: providerStatus === "ready" ? assistantMode() : "structured_search",
     provider_status: providerStatus,
     requirements: r,
     solution,

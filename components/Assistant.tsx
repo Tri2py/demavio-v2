@@ -27,7 +27,7 @@ const STARTER_PROMPTS = [
   },
 ] as const;
 
-export function Assistant({ externalAI = false }: { externalAI?: boolean }) {
+export function Assistant({ externalAI = null }: { externalAI?: "gemini" | "zai" | null }) {
   const tr = useTranslation();
   const router = useRouter(),
     [session, setSession] = useState<{
@@ -57,7 +57,12 @@ export function Assistant({ externalAI = false }: { externalAI?: boolean }) {
     setError("");
     try {
       const s =
-        session || (await post("assistant/start", { consent: true, goal, external_ai_consent: externalAI && aiConsent }));
+        session || (await post("assistant/start", {
+          consent: true,
+          goal,
+          external_ai_consent: Boolean(externalAI && aiConsent),
+          ...(externalAI && aiConsent ? { external_ai_provider: externalAI } : {}),
+        }));
       setSession({ conversation_id: s.conversation_id, token: s.token });
       const result = await post("assistant/message", {
         conversation_id: s.conversation_id,
@@ -210,7 +215,8 @@ export function Assistant({ externalAI = false }: { externalAI?: boolean }) {
         {!session && externalAI && (
           <label className="check">
             <input type="checkbox" checked={aiConsent} onChange={e => setAIConsent(e.target.checked)} />
-            <span>{tr("أوافق اختياريًا على إرسال وصف مشكلتي وملخص الاحتياج والحل السابق إلى Google Gemini لفهمها واقتراح الحل وتعديله. سأمتنع عن إدخال معلومات حساسة. يمكنني المتابعة بالبحث المحلي دون هذه الموافقة.")}</span>
+            <span>{tr("اختياري: أسمح بإرسال وصف المشكلة وملخص الاحتياج والمقترح السابق إلى {provider} لإعداد خطة أو تعديلها. يرجى تجنّب المعلومات الحساسة. يبقى البحث في المشاريع متاحًا دون هذه الموافقة.")
+              .replace("{provider}", externalAI === "zai" ? "Z.ai" : "Google Gemini")}</span>
           </label>
         )}
           <button type="submit" disabled={busy}>
@@ -222,9 +228,9 @@ export function Assistant({ externalAI = false }: { externalAI?: boolean }) {
           <div className="discovery-results">
             <p role="status" className="visually-hidden">{tr("تم تحديث الحل والملخص.")}</p>
             <p className="status-note">{tr(output.provider_status === "ready"
-              ? "ساعدك Gemini في فهم المشكلة وإعداد المقترح؛ أي مشروع موجود نعرضه يُتحقق من نشره."
+              ? "أُعدّ المقترح بمساعدة الذكاء الاصطناعي. المشاريع المعروضة مأخوذة من كتالوج المشاريع المنشورة."
               : ["unavailable", "quota_exceeded"].includes(output.provider_status)
-                ? "تعذر استخدام Gemini الآن؛ تابعنا بالبحث المحلي ويمكنك تصحيح الملخص."
+                ? "تعذّر إعداد مقترح بالذكاء الاصطناعي الآن. يمكنك مراجعة نتائج البحث وتعديل الملخص."
                 : "نستخدم البحث المحلي؛ يمكنك تصحيح الملخص والحقول.")}</p>
             <h3 className="result-heading">{tr("الخطوة المناسبة لاحتياجك")}</h3>
             {output.solution && (
@@ -233,7 +239,7 @@ export function Assistant({ externalAI = false }: { externalAI?: boolean }) {
               <div className="solution-revisions" role="group" aria-label={tr("تعديل الحل")}><p>{tr("هل تريد تعديل المقترح؟")}</p>{[["بسّط الحل","بسّط الحل الحالي وقلل المميزات إلى الأساسيات مع الحفاظ على القيود المذكورة."],["وضّح خطوات التنفيذ","وضّح خطوات تنفيذ الحل الحالي وما نحتاجه للبدء دون افتراض سعر أو موعد."]].map(([label,instruction])=><button type="button" className="button secondary small" key={label} disabled={busy} onClick={()=>revise(instruction)}>{tr(label)}</button>)}</div>
               </>
             )}
-            {!output.solution && externalAI && (
+            {!output.solution && externalAI && aiConsent && (
               <button type="button" className="button secondary" disabled={busy}
                 onClick={() => send(undefined, tr("اقترح حلًا عمليًا للمشكلة وفق الملخص الحالي، مع طريقة العمل وخطوات التنفيذ."))}>
                 {tr("أعد إعداد الحل من الملخص")}

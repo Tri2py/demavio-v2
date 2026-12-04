@@ -52,6 +52,8 @@ On Vercel, use a protected Preview deployment for the `staging` branch. Set `DAT
 
 Set `TELEGRAM_BOT_TOKEN` and the Telegram forum's `TELEGRAM_CHAT_ID` for website notifications in General. Store the same values and `TELEGRAM_PATCHES_THREAD_ID` in GitHub Actions secrets to send commit summaries to Patches when `main`, `staging`, or a version tag is pushed. Keep Patches closed to members and give the bot permission to manage topics.
 
+Set `ASSISTANT_PROVIDER=zai` and the server-only `ZAI_API_KEY` to enable Z.ai proposals. Apply the database migrations before deploying. Visitors opt in separately to Z.ai, while project search stays available without external AI. Use `ASSISTANT_ZAI_DAILY_LIMIT` to set the provider request budget.
+
 ## Validation
 
 ```powershell

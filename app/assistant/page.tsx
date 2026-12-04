@@ -1,7 +1,7 @@
 import { getTranslation } from "@/server/preferences";
 import { Assistant } from "@/components/Assistant";
 import { settings } from "@/server/catalog";
-import { geminiConfigured } from "@/server/assistant-provider";
+import { configuredAssistantProvider } from "@/server/assistant-provider";
 import { Icon } from "@/components/Icon";
 export async function generateMetadata() {
   const tr = await getTranslation();
@@ -9,7 +9,7 @@ export async function generateMetadata() {
 }
 export default async function AssistantPage() {
   const tr = await getTranslation();
-  const externalAI = geminiConfigured();
+  const externalAI = configuredAssistantProvider();
   return (
     <>
       <section className="page-intro assistant-intro">
