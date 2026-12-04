@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useTranslation } from "@/components/Preferences";
 import { Icon } from "./Icon";
 
-export function HomeSections({ externalAI = false }: { externalAI?: boolean }) {
+export function HomeSections() {
   const tr = useTranslation();
 
   return (
@@ -14,22 +14,14 @@ export function HomeSections({ externalAI = false }: { externalAI?: boolean }) {
         <div className="lp-assistant-copy">
           <span className="lp-section-badge">
             <Icon name="spark" />
-            <span>{tr("ابحث عن حل")}</span>
+            <span>{tr("مساعد الموقع")}</span>
           </span>
-          <h2 id="guided-title">
-            {tr("تعرف المشكلة،")}
-            <br />
-            <span className="lp-title-accent">{tr("لكن لم تحدد الحل بعد؟")}</span>
-          </h2>
-          <p>
-            {tr(
-              "صف كيف تعمل الآن وما الذي تريد تحسينه. نقترح حلًا واضحًا وطريقة عمله وخطوات تنفيذه، ثم تراجعه وترسله لفريقنا إذا ناسبك.",
-            )}
-          </p>
+          <h2 id="guided-title">{tr("عندك سؤال عن خدماتنا؟")}</h2>
+          <p>{tr("اسأل عن خدمات ديمافيو أو عن طريقة استخدام الموقع.")}</p>
           <div className="lp-assistant-cta">
             <div className="lp-assistant-actions">
               <Link className="button lp-btn-primary" href="/assistant/">
-                <span>{tr("صمّم حلك الآن")}</span>
+                <span>{tr("اسأل مساعد الموقع")}</span>
                 <Icon name="arrow" />
               </Link>
               <Link className="button secondary lp-btn-secondary" href="/projects/">
@@ -37,16 +29,7 @@ export function HomeSections({ externalAI = false }: { externalAI?: boolean }) {
                 <span>{tr("استكشف المشاريع")}</span>
               </Link>
             </div>
-            <p className="lp-assistant-note">
-              <Icon name="info" />
-              <span>
-                {tr(
-                  externalAI
-                    ? "يمكنك الحصول على حل مقترح بمساعدة الذكاء الاصطناعي بعد موافقتك، ثم إرساله لفريقنا."
-                    : "المتاح حاليًا بحث منظّم، دون مزوّد ذكاء اصطناعي متصل.",
-                )}
-              </span>
-            </p>
+
           </div>
         </div>
 
@@ -54,45 +37,19 @@ export function HomeSections({ externalAI = false }: { externalAI?: boolean }) {
           <div className="lp-blueprint-head">
             <span className="lp-blueprint-title">
               <span className="lp-blueprint-dot" aria-hidden="true" />
-              <span>{tr("مخطط الحل الموجّه")}</span>
+              <span>{tr("أمثلة على الأسئلة")}</span>
             </span>
           </div>
 
-          <ol className="lp-blueprint-steps">
-            <li className="lp-blueprint-step">
-              <span className="lp-step-icon">
-                <Icon name="chat" />
-              </span>
-              <div className="lp-step-body">
-                <div className="lp-step-meta">
-                  <strong>{tr("١. صف عملك بكلامك")}</strong>
-                </div>
-                <p>{tr("«عندي محل وبسجّل المبيعات والديون على دفتر. بدي طريقة أوضح لمتابعة الشغل.»")}</p>
-              </div>
-            </li>
-            <li className="lp-blueprint-step">
-              <span className="lp-step-icon">
-                <Icon name="tool" />
-              </span>
-              <div className="lp-step-body">
-                <div className="lp-step-meta">
-                  <strong>{tr("٢. نحدد الأجهزة والمميزات والقيود")}</strong>
-                </div>
-                <p>{tr("نطابق احتياجك مع المشاريع المتاحة أو نقترح بنية حل جديدة.")}</p>
-              </div>
-            </li>
-            <li className="lp-blueprint-step">
-              <span className="lp-step-icon">
-                <Icon name="document" />
-              </span>
-              <div className="lp-step-body">
-                <div className="lp-step-meta">
-                  <strong>{tr("٣. راجع الخطة وأرسلها للتنفيذ")}</strong>
-                </div>
-                <p>{tr("حل واضح تراجعه وتعدّله بالكامل قبل إرساله إلى فريقنا.")}</p>
-              </div>
-            </li>
-          </ol>
+          <ul className="lp-blueprint-steps">
+            {["شو الخدمات اللي بتقدموها؟", "كيف بجرّب مشروع؟", "كيف بتابع طلبي؟"].map(question => (
+              <li className="lp-blueprint-step" key={question}>
+                <span className="lp-step-icon"><Icon name="chat" /></span>
+                <strong>{tr(question)}</strong>
+              </li>
+            ))}
+          </ul>
+
 
         </div>
       </section>
@@ -142,8 +99,8 @@ export function HomeSections({ externalAI = false }: { externalAI?: boolean }) {
                 "اختر المشروع أو التخصيص الذي تحتاجه. تراجع بياناتك وملخص احتياجك قبل تأكيد حفظ الطلب.",
               )}
             </p>
-            <Link className="lp-journey-link" href="/assistant/">
-              <span>{tr("رتّب احتياجك")}</span>
+            <Link className="lp-journey-link" href="/contact/">
+              <span>{tr("جهّز طلبك")}</span>
               <Icon name="arrow" />
             </Link>
           </article>

@@ -82,6 +82,7 @@ export const startSchema = z
     consent: z.literal(true),
     external_ai_consent: z.boolean().default(false),
     external_ai_provider: z.enum(["gemini", "zai"]).optional(),
+    site_guide: z.literal(true).optional(),
     goal: z.enum(["find", "solve"]).default("find"),
   })
   .strict();

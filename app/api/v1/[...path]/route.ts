@@ -32,9 +32,8 @@ import {
   messageSchema,
   handoffSchema,
 } from "@/server/contracts";
-import { workflow } from "@/server/assistant";
+import { guideReply } from "@/server/site-guide";
 import { assistantMode, configuredAssistantProvider } from "@/server/assistant-provider";
-import { solutionSchema } from "@/server/solution";
 import { requestKind } from "@/server/discovery";
 import { saveProject, saveContent, saveSettings } from "@/server/admin";
 import {
@@ -337,6 +336,7 @@ terms
         consent: 1,
         external_ai_consent: Number(Boolean(consentProvider) || legacyConsent),
         external_ai_provider: consentProvider,
+        site_guide: d.site_guide ?? false,
         requirements: JSON.stringify(
           requirementsSchema.parse({ goal: d.goal }),
         ),
@@ -349,8 +349,8 @@ terms
       return reply({
         conversation_id: id,
         token: secret,
-        mode: assistantMode(consentProvider),
-        prompt: "صف نشاطك والمشكلة التي تريد حلها.",
+        mode: assistantMode(d.site_guide ? consentProvider : null),
+        prompt: "اسأل عن استخدام الموقع أو خدمات ديمافيو.",
       });
     }
     if (route === "assistant/message" && write) {
@@ -371,26 +371,21 @@ terms
         );
         const c = await verifyConversation(d.conversation_id, d.token);
         const provider = configuredAssistantProvider();
-        const hasProviderConsent = Boolean(c.external_ai_consent && provider &&
-          provider === (c.external_ai_provider ?? "gemini"));
+        const hasProviderConsent = Boolean(c.site_guide && c.external_ai_consent && provider &&
+          provider === c.external_ai_provider);
         if (c.message_count >= s.assistant_conversation_limit)
           throw new ServiceError(
             "limit",
             "وصلت المحادثة إلى الحد المتاح.",
             429,
           );
-        const result = await workflow(
-          requirementsSchema.parse(JSON.parse(c.requirements)),
+        const result = await guideReply(
           d.message,
-          d.requirements,
           req.cookies.get("demavio_locale")?.value === "en" ? "en" : "ar",
           hasProviderConsent,
-          solutionSchema.safeParse(JSON.parse(c.solution || "null")).data || null,
         );
         await run(
-          "UPDATE platform_app_conversation SET requirements=?,solution=?,message_count=message_count+1 WHERE id=?",
-          JSON.stringify(result.requirements),
-          JSON.stringify(result.solution),
+          "UPDATE platform_app_conversation SET message_count=message_count+1 WHERE id=?",
           c.id,
         );
         await insert("platform_app_message", {
@@ -428,8 +423,8 @@ terms
       const requirements = requirementsSchema.parse(
         JSON.parse(conversation.requirements),
       );
-      if (d.solution_requested && !solutionSchema.safeParse(JSON.parse(conversation.solution || "null")).success)
-        throw new ServiceError("solution_unavailable", "اطلب إعداد الحل مجددًا قبل إرساله للتنفيذ.", 409);
+      if (d.solution_requested)
+        throw new ServiceError("solution_unavailable", "للحصول على حل مخصّص، تواصل مع فريق ديمافيو.", 409);
       const availableProjects = await projects();
       if (
         d.project_ids.some((id) => !availableProjects.some((p) => p.id === id))
@@ -448,7 +443,7 @@ terms
           project_ids: d.project_ids,
           conversation_id: d.conversation_id,
           conversation_token: d.token,
-          kind: d.solution_requested ? "new_solution" : availableProjects.some(p => d.project_ids.includes(p.id) && ["showcase", "development"].includes(p.availability))
+          kind: availableProjects.some(p => d.project_ids.includes(p.id) && ["showcase", "development"].includes(p.availability))
             ? requestKind(availableProjects.filter(p => d.project_ids.includes(p.id)).map(p => ({ availability: p.availability })))
             : d.kind,
           business: requirements.business || "",
@@ -462,9 +457,7 @@ terms
       await sendTelegramNotification({
         sender: senderFromUser(staffUser),
         type: "Assistant Handoff",
-        subject: d.solution_requested
-          ? "Solution Implementation Handoff"
-          : "Project Discovery Handoff",
+        subject: "Project Discovery Handoff",
         message: d.summary || "Assistant summary handed off to contact form.",
         pageUrl: "/assistant/",
         dedupeKey: `handoff:${d.conversation_id}:${hash(d.summary).slice(0, 12)}`,

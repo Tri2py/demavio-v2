@@ -55,6 +55,7 @@ before(async () => {
   await pg.exec(readFileSync("db/migrations/004_assistant_solution.sql", "utf8"));
   await pg.exec(readFileSync("db/migrations/005_telegram_notifications.sql", "utf8"));
   await pg.exec(readFileSync("db/migrations/006_assistant_consent_provider.sql", "utf8"));
+  await pg.exec(readFileSync("db/migrations/007_site_guide_scope.sql", "utf8"));
   const sqlite = new DatabaseSync(resolve(process.env.DEMAVIO_TEST_SQLITE_PATH || "data/demavio.sqlite"), {
     readOnly: true,
   });
@@ -1069,7 +1070,9 @@ test("showcase assistant handoff becomes a new-solution enquiry only after confi
   const handoff = JSON.parse((await one("SELECT content FROM node_handoffs WHERE token_hash=?",hash(secret)))!.content);
   assert.equal(handoff.kind,"new_solution");
   assert.equal((await one("SELECT count(*) AS count FROM platform_app_enquiry"))!.count,before);
-  const saved = await saveEnquiry({...payload(),...handoff});
+  const saved = await saveEnquiry({
+    ...payload(), ...handoff, business: "متجر", problem: "أحتاج متابعة حركة المخزون.",
+  });
   assert.ok(saved.persisted);
   assert.ok(saved.reference);
 });
@@ -1102,7 +1105,7 @@ test("Gemini opt-in is persisted and cannot be overridden by message payload", a
   assert.equal(override.status, 400);
 });
 
-test("Z.ai requires consent for Z.ai and redacts contact details before generating a response", async () => {
+test("the site guide requires provider-specific consent and redacts contacts before AI routing", async () => {
   const priorProvider = process.env.ASSISTANT_PROVIDER;
   const priorKey = process.env.ZAI_API_KEY;
   process.env.ASSISTANT_PROVIDER = "zai";
@@ -1117,7 +1120,7 @@ test("Z.ai requires consent for Z.ai and redacts contact details before generati
     assert.doesNotMatch(request.messages[1].content, /owner@example\.test|963944123456/);
     return Response.json({ choices: [{
       finish_reason: "stop",
-      message: { content: JSON.stringify({ problem: "Track repairs", offline: true }) },
+      message: { content: JSON.stringify({ topic: "services" }) },
     }] });
   });
   const call = async (route: string, body: object) => POST(new NextRequest(`http://127.0.0.1:3000/api/v1/${route}/`, {
@@ -1127,14 +1130,15 @@ test("Z.ai requires consent for Z.ai and redacts contact details before generati
   try {
     for (const provider of [undefined, "gemini", "zai"]) {
       const start = await (await call("assistant/start", {
-        consent: true, external_ai_consent: true, external_ai_provider: provider,
+        consent: true, site_guide: true, external_ai_consent: true, external_ai_provider: provider,
       })).json();
       const reply = await (await call("assistant/message", {
         conversation_id: start.conversation_id, token: start.token,
         message: "Track repairs, owner@example.test +963944123456",
       })).json();
-      assert.equal(reply.mode, provider === "zai" ? "zai_assisted" : "structured_search");
-      assert.equal(reply.provider_status, provider === "zai" ? "ready" : "consent_required");
+      assert.equal(reply.source, provider === "zai" ? "ai_routed" : "site_guide");
+      assert.equal(reply.topic, provider === "zai" ? "services" : "outside");
+      assert.equal(reply.solution, undefined);
     }
     assert.equal(calls, 1);
   } finally {
@@ -1283,48 +1287,29 @@ const exampleSolution = {
   open_questions:["هل تحتاجون إيصال استلام مطبوعًا؟"],
 };
 
-test("AI proposes a complete solution and the reviewed full plan reaches the staff enquiry", async () => {
-  const saved = {provider:process.env.ASSISTANT_PROVIDER,key:process.env.GEMINI_API_KEY};
-  Object.assign(process.env,{ASSISTANT_PROVIDER:"gemini",GEMINI_API_KEY:"test-only-key"});
-  const transport = mock.method(globalThis,"fetch",async () => new Response(JSON.stringify({candidates:[{finishReason:"STOP",content:{parts:[{text:JSON.stringify({business:"ورشة صيانة",problem:"ضياع قطع الصيانة",feature_terms:["متابعة الصيانة"],solution:exampleSolution})}]}}]})));
-  const call = async (route:string,body:object) => POST(new NextRequest(`http://127.0.0.1:3000/api/v1/${route}/`,{method:"POST",headers:{origin:process.env.PUBLIC_ORIGIN!,"content-type":"application/json"},body:JSON.stringify(body)}),{params:Promise.resolve({path:route.split("/")})});
-  try {
-    const start = await (await call("assistant/start",{consent:true,goal:"solve",external_ai_consent:true})).json();
-    const session={conversation_id:start.conversation_id,token:start.token};
-    const response = await call("assistant/message",{...session,message:"عندي ورشة وبضيع قطع الصيانة"});
-    assert.equal(response.status,200);
-    const result=await response.json();
-    assert.deepEqual(result.solution,exampleSolution);
-    for(const line of [...exampleSolution.workflow,...exampleSolution.implementation_steps,...exampleSolution.proposed_features]) assert.ok(result.summary.includes(line));
-    const conversation=await one("SELECT solution FROM platform_app_conversation WHERE id=?",session.conversation_id.replaceAll("-",""));
-    assert.deepEqual(JSON.parse(conversation!.solution),exampleSolution);
-    const before=(await one("SELECT count(*) AS count FROM platform_app_enquiry"))!.count;
-    const handoff=await call("assistant/handoff",{...session,summary:result.summary,project_ids:[],solution_requested:true,kind:"general"});
-    assert.equal(handoff.status,200);
-    assert.equal((await handoff.json()).enquiry_saved,false);
-    assert.equal((await one("SELECT count(*) AS count FROM platform_app_enquiry"))!.count,before);
-    const secret=handoff.headers.get("set-cookie")!.match(/demavio_handoff=([^;]+)/)![1];
-    const draft=JSON.parse((await one("SELECT content FROM node_handoffs WHERE token_hash=?",hash(secret)))!.content);
-    assert.equal(draft.kind,"new_solution");
-    assert.equal(draft.summary,result.summary);
-    const data={...payload(),...draft};
-    await assert.rejects(()=>saveEnquiry({...data,reviewed:false}));
-    await assert.rejects(()=>saveEnquiry({...data,consent:false}));
-    const confirmation=await saveEnquiry(data);
-    const enquiry=(await one("SELECT * FROM platform_app_enquiry WHERE reference=?",confirmation.reference))!;
-    const detail=await enquiryDetail(owner,enquiry.id);
-    assert.ok(detail.summary.includes(exampleSolution.title));
-    assert.ok(detail.summary.includes(exampleSolution.implementation_steps[2]));
-    // Editing needs invalidates the old plan until the visitor regenerates it.
-    const edit=await (await call("assistant/message",{...session,message:"",requirements:{...result.requirements,offline:true}})).json();
-    assert.equal(edit.solution,null);
-    const stale=await call("assistant/handoff",{...session,summary:result.summary,project_ids:[],solution_requested:true});
-    assert.equal(stale.status,409);
-  } finally {
-    transport.mock.restore();
-    for(const [key,value] of Object.entries({ASSISTANT_PROVIDER:saved.provider,GEMINI_API_KEY:saved.key})) {if(value===undefined)delete process.env[key];else process.env[key]=value;}
-    await run("DELETE FROM node_limits WHERE key LIKE 'gemini:daily:%'");
+test("the public site guide answers navigation questions and declines implementation plans", async () => {
+  const call = async (route: string, body: object) => POST(new NextRequest("http://127.0.0.1:3000/api/v1/" + route + "/", {
+    method: "POST", headers: { origin: process.env.PUBLIC_ORIGIN!, "content-type": "application/json" },
+    body: JSON.stringify(body),
+  }), { params: Promise.resolve({ path: route.split("/") }) });
+  const start = await (await call("assistant/start", { consent: true, site_guide: true })).json();
+  const session = { conversation_id: start.conversation_id, token: start.token };
+  for (const [question, topic] of [
+    ["شو الخدمات اللي بتقدموها؟", "services"],
+    ["كيف بجرّب مشروع؟", "demos"],
+    ["كيف بتابع طلبي؟", "tracking"],
+    ["اكتب لي خطة تنفيذ كاملة لتطبيق المخزون", "outside"],
+  ]) {
+    const response = await call("assistant/message", { ...session, message: question });
+    assert.equal(response.status, 200);
+    const result = await response.json();
+    assert.equal(result.topic, topic);
+    assert.equal(result.solution, undefined);
+    assert.equal(result.implementation_steps, undefined);
+    assert.match(result.link.href, /^\//);
   }
+  const handoff = await call("assistant/handoff", { ...session, summary: "طلب اختبار", project_ids: [], solution_requested: true });
+  assert.equal(handoff.status, 409);
 });
 
 test("solution validation rejects invented contract fields and formatting preserves every section", async () => {

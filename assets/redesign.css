@@ -1705,3 +1705,9 @@ html[data-theme="light"] .lp-journey-card {
   :is(.contact-layout, .supporting-layout, .assistant-layout) { grid-template-columns: minmax(0, 1fr); }
   .assistant-composer > button[type="submit"] { inline-size: 100%; }
 }
+
+.site-guide > h2 { margin-block: 0 1rem; }
+.site-guide .assistant-starters-list { margin-block-end: 1.1rem; }
+.site-guide .assistant-composer textarea { min-block-size: 6rem; }
+.site-guide .site-guide-answer { overflow-wrap: anywhere; scroll-margin-block-start: 5rem; }
+.site-guide .site-guide-answer p { margin-block: 0 .6rem; }

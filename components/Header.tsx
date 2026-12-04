@@ -10,7 +10,7 @@ import { PreferenceControls } from "./Preferences";
 const links = [
   ["/", "الرئيسية", "spark"],
   ["/projects/", "المشاريع", "grid"],
-  ["/assistant/", "ابحث عن حل", "chat"],
+  ["/assistant/", "مساعد الموقع", "chat"],
   ["/services/", "الخدمات", "code"],
 ];
 export function Header({ name }: { name: string }) {

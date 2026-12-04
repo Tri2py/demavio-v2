@@ -200,9 +200,9 @@ export default async function Catalog({
             <div className="empty catalog-empty">
               <span className="empty-symbol"><Icon name="grid" /></span>
               <h2>{tr(catalogEmpty ? "لا توجد مشاريع منشورة حاليًا" : "لم نعثر على مشروع بهذا الوصف")}</h2>
-              <p>{tr(catalogEmpty ? "يمكنك وصف احتياجك لنراجع معك فكرة حل مخصص." : "جرّب كلمة أقصر مثل «مبيعات» أو «مواعيد»، أو صف مشكلتك لنقترح لك خطة تنفيذ.")}</p>
+              <p>{tr(catalogEmpty ? "يمكنك وصف احتياجك لنراجع معك فكرة حل مخصص." : "جرّب كلمة أقصر مثل «مبيعات» أو «مواعيد»، أو اسأل مساعد الموقع عن طريقة البحث.")}</p>
               <div className="empty-actions"><Link className="button" href="/assistant/">
-                {tr("صف احتياجك")}
+                {tr("اسأل مساعد الموقع")}
               </Link>
               <Link className="button secondary" href="/contact/?kind=new_solution">{tr("اطلب حلًا جديدًا")}</Link></div>
             </div>

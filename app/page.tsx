@@ -7,7 +7,6 @@ import { Icon } from "@/components/Icon";
 import { ProjectCard } from "@/components/Projects";
 import { HomeSections } from "@/components/HomeSections";
 import { HomeHeroInteractive } from "@/components/HomeHeroInteractive";
-import { configuredAssistantProvider } from "@/server/assistant-provider";
 
 export default async function Home() {
   const [tr, catalog, terms, testimonials] = await Promise.all([
@@ -50,7 +49,7 @@ export default async function Home() {
               className="button lp-btn-primary"
               href={items.length ? "/projects/" : "/assistant/"}
             >
-              <span>{tr(items.length ? "جرّب المشاريع الجاهزة" : "صمّم حلك في دقيقة")}</span>
+              <span>{tr(items.length ? "جرّب المشاريع الجاهزة" : "اسأل مساعد الموقع")}</span>
               <Icon name={items.length ? "arrow" : "chat"} />
             </Link>
             <Link
@@ -58,7 +57,7 @@ export default async function Home() {
               href={items.length ? "/assistant/" : "/projects/"}
             >
               <Icon name={items.length ? "chat" : "grid"} />
-              <span>{tr(items.length ? "صمّم حلك في دقيقة" : "جرّب المشاريع الجاهزة")}</span>
+              <span>{tr(items.length ? "اسأل مساعد الموقع" : "جرّب المشاريع الجاهزة")}</span>
             </Link>
           </div>
         </div>
@@ -139,11 +138,11 @@ export default async function Home() {
                   <Icon name="spark" />
                 </span>
                 <div>
-                  <h3>{tr("عندك فكرة خاصة لعملك؟")}</h3>
-                  <p>{tr("صف مشكلتك وسنقترح لك حلاً عمليًا وخطوات تنفيذه في دقيقة.")}</p>
+                  <h3>{tr("عندك سؤال عن خدماتنا؟")}</h3>
+                  <p>{tr("اسأل عن خدمات ديمافيو أو عن طريقة استخدام الموقع.")}</p>
                 </div>
                 <span className="creative-bento-go">
-                  <span>{tr("صمّم حلك الآن")}</span>
+                  <span>{tr("اسأل مساعد الموقع")}</span>
                   <Icon name="arrow" />
                 </span>
               </Link>
@@ -165,7 +164,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <HomeSections externalAI={Boolean(configuredAssistantProvider())} />
+      <HomeSections />
 
       {testimonials.length > 0 && (
         <section className="lp-section lp-testimonials" aria-label={tr("شهادات معتمدة")}>

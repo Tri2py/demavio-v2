@@ -32,7 +32,7 @@ export function Footer({ name }: { name: string }) {
             <nav aria-label={tr("استكشف")}>
               <h2>{tr("استكشف")}</h2>
               <Link href="/projects/">{tr("المشاريع")}</Link>
-              <Link href="/assistant/">{tr("ابحث عن حل")}</Link>
+              <Link href="/assistant/">{tr("مساعد الموقع")}</Link>
               <Link href="/services/">{tr("الخدمات")}</Link>
             </nav>
             <nav aria-label={tr("روابط مفيدة")}>

@@ -26,8 +26,8 @@ const SERVICE_PILLARS = [
     tag: "بناء على المقاس",
     title: "تطوير حل مخصص من الصفر",
     body: "نصمم ونبرمج نظامًا عمليًا يعكس أسلوب شغلك اليومي دون تعقيد زائد أو اشتراكات مكررة.",
-    href: "/assistant/",
-    cta: "صمّم حلك الآن",
+    href: "/contact/?kind=new_solution",
+    cta: "تواصل مع الفريق",
   },
   {
     icon: "shield",
@@ -47,8 +47,8 @@ const ABOUT_PILLARS = [
   },
   {
     icon: "document",
-    title: "خطة واضحة من وصفك",
-    body: "أداة «ابحث عن حل» تحوّل مشكلتك اليومية إلى خطة تنفيذ منظمة تراجعها وتعدّلها بنفسك.",
+    title: "دليل لاستخدام الموقع",
+    body: "مساعد الموقع يجيب عن خدماتنا ويرشدك إلى الصفحة المناسبة.",
   },
   {
     icon: "users",
@@ -182,7 +182,7 @@ export default async function Content({ params }: { params: Promise<{ slug: stri
                 <ol className="services-checklist">
                   <li>
                     <strong>{tr("استكشف أو صف احتياجك:")}</strong>{" "}
-                    {tr("جرّب الأنظمة الجاهزة في صفحة المشاريع أو استخدم «ابحث عن حل» لتوليد خطة أولية.")}
+                    {tr("جرّب الأنظمة الجاهزة في صفحة المشاريع، أو اسأل مساعد الموقع عن طريقة المعاينة.")}
                   </li>
                   <li>
                     <strong>{tr("أرسل الطلب للمراجعة:")}</strong>{" "}
@@ -208,7 +208,7 @@ export default async function Content({ params }: { params: Promise<{ slug: stri
             </Link>
             <div className="rail-links">
               <Link href="/projects/">{tr("المشاريع")}</Link>
-              <Link href="/assistant/">{tr("ابحث عن حل")}</Link>
+              <Link href="/assistant/">{tr("مساعد الموقع")}</Link>
             </div>
           </aside>
         </div>
@@ -259,7 +259,7 @@ export default async function Content({ params }: { params: Promise<{ slug: stri
           </Link>
           <div className="rail-links">
             <Link href="/projects/">{tr("المشاريع")}</Link>
-            <Link href="/assistant/">{tr("ابحث عن حل")}</Link>
+            <Link href="/assistant/">{tr("مساعد الموقع")}</Link>
           </div>
         </aside>
       </div>
