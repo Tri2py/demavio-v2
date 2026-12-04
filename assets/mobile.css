@@ -42,4 +42,4 @@
 @media(max-width:360px){
  .shell{width:100%;--page-gutter:.75rem;padding-inline:var(--page-gutter)}.studio-hero .showcase-actions{grid-template-columns:1fr}.studio-hero .showcase-actions .button{font-size:.95rem}.hero-sculpture{min-height:285px}.sculpture-label{padding:.5rem;gap:.4rem}.sculpture-label small{font-size:.58rem}.sculpture-icon{width:26px;height:26px}.featured-links{flex-direction:column;align-items:stretch}.featured-links>a{justify-content:center}.project-card .actions{flex-direction:column;align-items:stretch}.project-card .actions>a{justify-content:center}.footer-invitation h2{font-size:2.4rem}
 }
-@media(hover:none){.project-card:hover,.button:hover,button:hover,.footer-contact:hover{transform:none;box-shadow:none}.hero-sculpture:hover .sculpture-core{transform:rotate(-8deg)}.guided-example:hover{transform:none}}
+@media(hover:none){.button:hover,button:hover{transform:none;box-shadow:none}.hero-sculpture:hover .sculpture-core{transform:rotate(-8deg)}}

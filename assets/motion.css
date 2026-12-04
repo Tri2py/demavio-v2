@@ -4,13 +4,9 @@
   .button .icon,.text-link .icon,.discovery-links .icon{transition:transform 220ms ease}
   .button:hover .icon,.text-link:hover .icon{transform:translateX(-4px)}
   .project-card .art-window{transition:transform 400ms cubic-bezier(.2,.8,.2,1)}
-  .project-card:hover .art-window{transform:translateY(-6px) rotate(0deg) scale(1.04)}
   .board-symbol{transition:transform 300ms ease,background 300ms ease}
-  .featured-stage:hover .board-symbol{transform:rotate(-8deg);background:#ffffffa0}
   .guided-icon{transition:transform 300ms ease,box-shadow 300ms ease}
-  .guided-entry:hover .guided-icon{transform:rotate(-8deg) scale(1.08);box-shadow:0 0 26px #69e9ff30}
   .discovery-links a{transition:background 200ms ease,border-color 200ms ease,transform 200ms ease}
-  .discovery-links a:hover{transform:translateY(-3px)}
   .featured-choice[aria-pressed=true]>span{box-shadow:0 0 10px currentColor}
 }
 @keyframes hero-light{from{opacity:.3;transform:translateY(18px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}

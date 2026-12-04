@@ -433,39 +433,17 @@ if ('IntersectionObserver' in window) {
   }, {threshold:.1});
   document.querySelectorAll('.discovery-strip,.project-card,.guided-entry,.home-journey,.home-contact,.page-intro').forEach(element => arrivals.observe(element));
 }
-const featuredStage = $('.featured-stage');
-let tiltFrame = null;
-function resetTilt() {
-  if (tiltFrame !== null) cancelAnimationFrame(tiltFrame);
-  tiltFrame = null;
-  if (featuredStage) featuredStage.style.transform = '';
-}
-featuredStage?.addEventListener('pointermove', event => {
-  if (motionPreference.matches || !finePointer.matches || event.pointerType === 'touch') return;
-  const bounds = featuredStage.getBoundingClientRect();
-  const x = (event.clientX - bounds.left) / bounds.width - .5;
-  const y = (event.clientY - bounds.top) / bounds.height - .5;
-  if (tiltFrame !== null) cancelAnimationFrame(tiltFrame);
-  tiltFrame = requestAnimationFrame(() => {
-    featuredStage.style.transform = `perspective(1100px) rotateX(${-y * 3}deg) rotateY(${x * 3}deg)`;
-    tiltFrame = null;
-  });
-});
-featuredStage?.addEventListener('pointerleave', resetTilt);
-featuredStage?.addEventListener('focusin', resetTilt);
-finePointer.addEventListener('change', resetTilt);
 motionPreference.addEventListener('change', () => {
   if (motionPreference.matches) {
     activeMotion.forEach(animation => animation.cancel());
-    resetTilt();
   }
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { activeMotion.forEach(animation => animation.cancel()); resetTilt(); }
+  if (document.hidden) activeMotion.forEach(animation => animation.cancel());
 });
 
 // Event-driven lighting; no continuous animation loop and no touch interception.
-const lightSurfaces = document.querySelectorAll('.project-card,.guided-entry,.hero-sculpture');
+const lightSurfaces = document.querySelectorAll('.hero-sculpture');
 const resetLights = [];
 lightSurfaces.forEach(surface => {
   let frame = null;
