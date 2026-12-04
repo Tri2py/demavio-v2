@@ -42,6 +42,12 @@ See [the completed web scope and deferred integrations](docs/WEB_COMPLETION.md) 
 
 Sign in at `/admin/login/` using your email and local password. Imported Supabase-only users need a new local password: use `npm run admin:password`. For a new administrator use `npm run admin:create`. Both commands read the password from `DEMAVIO_ADMIN_PASSWORD`; see the deployment guide for safe input.
 
+## Supabase hosting
+
+Use the Supabase project's PostgreSQL connection string as the server-only `DATABASE_URL`. For the shared transaction pooler, use port 6543 and certificate verification with `sslmode=verify-full` and `sslrootcert` pointing to the Supabase CA file on the host. Keep the Supabase Data API disabled for this server-only application.
+
+Set `PUBLIC_ORIGIN` to the final HTTPS origin. Mount persistent storage for `MEDIA_ROOT` if staff upload project media, and set `BACKUP_KEY` before running the maintenance worker. Configure SMTP if password recovery will be available to staff.
+
 ## Validation
 
 ```powershell
@@ -49,6 +55,8 @@ npm run test
 npm run typecheck
 npm run build
 ```
+
+Set `DEMAVIO_TEST_SQLITE_PATH` when the private legacy fixture lives outside this checkout. The backend tests read that fixture into an isolated PGlite database.
 
 Tests execute SQL against isolated PostgreSQL via PGlite, with the legacy SQLite database used only as an import fixture. Actual PostgreSQL connectivity and SMTP delivery require your configured services.
 

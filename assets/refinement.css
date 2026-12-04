@@ -105,8 +105,7 @@ html[dir="ltr"] :is(.journey-steps, .footer-top) .icon-direction {
   color: var(--ui-text);
 }
 html[lang="ar"] {
-  --font-arabic: var(--font-cairo), Tahoma, sans-serif;
-  --font-body: var(--font-cairo), Tahoma, sans-serif;
+  --font-body: 'Alexandria', 'Manrope', Tahoma, sans-serif;
 }
 html[lang="ar"] body {
   font-family: var(--font-body);

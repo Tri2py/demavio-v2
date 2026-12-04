@@ -53,7 +53,8 @@ before(async () => {
   await pg.exec(readFileSync("db/migrations/002_web_completion.sql", "utf8"));
   await pg.exec(readFileSync("db/migrations/003_assistant_provider_consent.sql", "utf8"));
   await pg.exec(readFileSync("db/migrations/004_assistant_solution.sql", "utf8"));
-  const sqlite = new DatabaseSync(resolve("data/demavio.sqlite"), {
+  await pg.exec(readFileSync("db/migrations/005_telegram_notifications.sql", "utf8"));
+  const sqlite = new DatabaseSync(resolve(process.env.DEMAVIO_TEST_SQLITE_PATH || "data/demavio.sqlite"), {
     readOnly: true,
   });
   const tableNames = [

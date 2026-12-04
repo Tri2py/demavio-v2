@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import type { CSSProperties } from "react";
-import { Cairo } from "next/font/google";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { settings } from "@/server/catalog";
@@ -22,12 +21,6 @@ import "./migration.css";
 import "../assets/refinement.css";
 import "../assets/interface.css";
 import "../assets/redesign.css";
-const cairo = Cairo({
-  subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  variable: "--font-cairo",
-});
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const viewport: Viewport = {
@@ -68,7 +61,6 @@ export default async function RootLayout({
       dir={locale === "ar" ? "rtl" : "ltr"}
       data-theme={theme}
       data-scroll-behavior="smooth"
-      className={cairo.variable}
       style={{"--brand-color":site.primary_color,"--ui-accent":site.primary_color,"--ui-accent-fg":accentForeground(site.primary_color)} as CSSProperties}
     >
       <body>

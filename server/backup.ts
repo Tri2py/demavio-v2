@@ -180,6 +180,7 @@ export async function restoreBackup(
   connection: string,
   mediaTarget: string,
   key: Buffer,
+  options: { invalidateTransientAccess?: boolean } = {},
 ) {
   const snapshot = await inspectBackup(path, key),
     target = resolve(mediaTarget);
@@ -234,6 +235,13 @@ export async function restoreBackup(
       );
       if (index < 0) throw Error("Unsupported cyclic backup dependencies.");
       const table = pending.splice(index, 1)[0];
+      if (
+        options.invalidateTransientAccess &&
+        ["node_sessions", "node_password_resets", "node_handoffs"].includes(table.name)
+      ) {
+        done.add(table.name);
+        continue;
+      }
       for (const row of table.rows) {
         const columns = Object.keys(row);
         if (columns.some((c) => !/^[a-z_]+$/.test(c)))

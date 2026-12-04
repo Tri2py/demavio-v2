@@ -16,12 +16,18 @@ const context = new AsyncLocalStorage<{
 export function db() {
   if (!process.env.DATABASE_URL)
     throw new Error("Set DATABASE_URL and run npm run db:migrate.");
-  return (globals.demavioPool ??= new Pool({
+  if (globals.demavioPool) return globals.demavioPool;
+  const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
     max: 10,
     connectionTimeoutMillis: 10000,
     idleTimeoutMillis: 30000,
-  }));
+  });
+  pool.on("error", (error) => {
+    console.error("Idle database connection failed", error.name);
+  });
+  globals.demavioPool = pool;
+  return pool;
 }
 export function parameters(sql: string) {
   let i = 0;
