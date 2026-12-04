@@ -13,6 +13,8 @@ import "../assets/brand.css";
 import "../assets/studio.css";
 import "../assets/mobile.css";
 import "../assets/sections.css";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/noto-sans-arabic";
 import "../assets/typography.css";
 import "../assets/navigation.css";
 import "../assets/footer.css";

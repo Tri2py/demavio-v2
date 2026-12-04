@@ -71,17 +71,17 @@ export function Featured({ projects }: { projects: Row[] }) {
             />
           </span>
           <div className="board-heading">{tr(p.business_area.name)}</div>
-          <div className="board-features">
+          <ul className="card-feature-list">
             {p.features
               .filter((f: Row) => f.implemented)
               .slice(0, 3)
               .map((f: Row) => (
-                <span key={f.id}>
+                <li key={f.id}>
                   <Icon name="check" />
                   {tr(f.name)}
-                </span>
+                </li>
               ))}
-          </div>
+          </ul>
           <span className="board-caption">
             {tr("مخطط للمميزات المسجلة، وليس لقطة للتطبيق")}
           </span>

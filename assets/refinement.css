@@ -72,7 +72,6 @@ body::before {
   display: none;
 }
 html[lang="en"] {
-  --font-body: "Manrope", "Segoe UI", Arial, sans-serif;
 }
 html[lang="en"] body {
   line-height: 1.65;
@@ -103,9 +102,6 @@ html[dir="ltr"] :is(.journey-steps, .footer-top) .icon-direction {
 }
 .demavio-header .brand-wordmark {
   color: var(--ui-text);
-}
-html[lang="ar"] {
-  --font-body: 'Alexandria', 'Manrope', Tahoma, sans-serif;
 }
 html[lang="ar"] body {
   font-family: var(--font-body);

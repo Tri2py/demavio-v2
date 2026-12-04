@@ -1,9 +1,10 @@
-/* Local variable families. Manrope covers Latin; Alexandria shapes Arabic. */
-@font-face{font-family:'Alexandria';src:url('fonts/Alexandria-Variable.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
-@font-face{font-family:'Manrope';src:url('fonts/Manrope-Variable.woff2') format('woff2');font-style:normal;font-weight:200 800;font-display:swap}
-:root{--font-arabic:'Alexandria',Tahoma,sans-serif;--font-latin:'Manrope',Arial,sans-serif;--font-body:'Manrope','Alexandria',Tahoma,sans-serif}
+:root {
+  --font-arabic: "Noto Sans Arabic Variable", Tahoma, sans-serif;
+  --font-latin: "DM Sans Variable", Arial, sans-serif;
+  --font-body: "DM Sans Variable", "Noto Sans Arabic Variable", Tahoma, Arial, sans-serif;
+}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{font-family:var(--font-body);font-weight:400;line-height:1.9;font-kerning:normal;font-synthesis:none}
+body{font-family:var(--font-body);font-weight:400;line-height:1.9;font-kerning:normal;font-size-adjust:from-font;font-synthesis:none}
 h1,h2,h3,h4{font-family:var(--font-body);font-weight:650;letter-spacing:normal;line-height:1.55;text-wrap:balance}
 p{line-height:1.95}button,input,textarea,select{font-family:var(--font-body)}
 button,.button,strong,b{font-weight:600}.field label{font-weight:500}

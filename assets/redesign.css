@@ -1481,7 +1481,9 @@ html[data-theme="light"] .services-about-band {
     font-size: 0.74rem;
   }
   .creative-tab .icon {
-    display: none;
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
   }
   .creative-bento-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -1576,8 +1578,7 @@ html[data-theme="light"] .lp-journey-card {
 
 .lp-journey-card::before { content: none; }
 .lp-journey-card :is(h3, p) { margin: 0; }
-.lp-journey-top { justify-content: flex-start; }
-.lp-journey-top .lp-journey-icon { display: none; }
+.lp-journey-top { justify-content: flex-start; gap: 0.75rem; }
 
 .catalog-results .project-grid,
 .services-grid {
@@ -1647,3 +1648,23 @@ html[data-theme="light"] .lp-journey-card {
 .site-guide .assistant-composer textarea { min-block-size: 6rem; }
 .site-guide .site-guide-answer { overflow-wrap: anywhere; scroll-margin-block-start: 5rem; }
 .site-guide .site-guide-answer p { margin-block: 0 .6rem; }
+
+.card-feature-list {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card-feature-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  line-height: 1.8;
+}
+.card-feature-list .icon {
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+  align-self: center;
+}

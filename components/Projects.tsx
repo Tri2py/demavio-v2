@@ -81,16 +81,16 @@ export function ProjectVisual({ project: p }: { project: Row }) {
                 />
               </span>
               <strong>{tr(p.project_type.name)}</strong>
-              <div className="story-feature-list">
+              <ul className="card-feature-list">
                 {p.features
                   .filter((f: Row) => f.implemented)
                   .map((f: Row) => (
-                    <span key={f.id}>
+                    <li key={f.id}>
                       <Icon name="check" />
                       {tr(f.name)}
-                    </span>
+                    </li>
                   ))}
-              </div>
+              </ul>
             </div>
           </div>
           <span className="story-caption">
