@@ -50,7 +50,7 @@ Set `PUBLIC_ORIGIN` to the final HTTPS origin. Mount persistent storage for `MED
 
 On Vercel, use a protected Preview deployment for the `staging` branch. Set `DATABASE_SSL_CA` to the Supabase CA PEM and keep the connection URL and credentials server-only. For persistent media on a filesystem that cannot be written at runtime, configure `SUPABASE_URL`, `SUPABASE_MEDIA_BUCKET`, and `SUPABASE_STORAGE_KEY` with a private bucket. Back up this bucket separately from the application's local filesystem backup. Vercel's function request-size limit applies to uploads proxied through the admin endpoint.
 
-Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` for website notifications. Store the same values in GitHub Actions secrets to receive commit summaries when `main`, `staging`, or a version tag is pushed.
+Set `TELEGRAM_BOT_TOKEN` and the Telegram forum's `TELEGRAM_CHAT_ID` for website notifications in General. Store the same values and `TELEGRAM_PATCHES_THREAD_ID` in GitHub Actions secrets to send commit summaries to Patches when `main`, `staging`, or a version tag is pushed. Keep Patches closed to members and give the bot permission to manage topics.
 
 ## Validation
 
