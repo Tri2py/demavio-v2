@@ -14,7 +14,7 @@ export function mentions(text: string, term: string) {
 export function offlineRequirement(text: string): boolean | null {
   const normalized = normalizeText(text);
   const negative = /ما بدي (?:اوفلاين|بدون نت)|لا احتاج (?:العمل )?(?:دون اتصال|بدون انترنت)|الاتصال متاح|مو ضروري (?:بدون نت|اوفلاين)|لا يلزم (?:العمل )?دون اتصال|\b(?:offline (?:is )?not (?:needed|required)|no offline|online only)\b/g;
-  const positive = /بدون نت|دون اتصال|بدون انترنت|اوفلاين|\boffline\b/g;
+  const positive = /بدون نت|دون اتصال|بدون انترنت|بلا انترنت|بلا نت|اوفلاين|\boffline\b/g;
   // Prefer the last explicit statement, including corrections in one message.
   const signals = [...normalized.matchAll(negative)].map(m => ({ index: m.index!, end: m.index! + m[0].length, value: false }));
   const yes = [...normalized.matchAll(positive)].filter(m => !signals.some(s => m.index! >= s.index && m.index! < s.end))
