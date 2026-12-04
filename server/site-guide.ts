@@ -110,8 +110,11 @@ async function classifyWithAI(question: string): Promise<Topic | undefined> {
 }
 
 export async function guideReply(question: string, locale: Locale, consent: boolean) {
-  const inferred = consent ? await classifyWithAI(question) : undefined;
-  const topic = inferred ?? localTopic(question);
+  const text = normalizeText(question);
+  const outside =
+    /الطقس|حاله الجو|درجه الحراره اليوم|(?:اكتب|اعطيني|انشئ|ولد)\s+(?:(?:لي|لنا)\s+)?(?:كود|الكود|شفره|سكريبت|برنامج)|\b(?:weather|forecast|temperature today)\b|\b(?:write|generate|give me|show me)\s+(?:me\s+)?(?:some\s+|a\s+|the\s+)?(?:[\w+#.-]+\s+)?(?:code|script|program)\b/.test(text);
+  const inferred = consent && !outside ? await classifyWithAI(question) : undefined;
+  const topic = outside ? "outside" : inferred ?? localTopic(question);
   const entry = topics[topic];
   return {
     topic,
