@@ -1,1 +1,1 @@
-{"git":{"deploymentEnabled":{"staging":false}}}
+{ "regions": ["sin1"] }
