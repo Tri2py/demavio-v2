@@ -862,7 +862,7 @@
   "كيف بجرّب مشروع؟": "How can I try a project?",
   "كيف بتابع طلبي؟": "How can I track my enquiry?",
   "سؤالك عن الموقع أو خدماتنا": "Your question about the site or our services",
-  "اختياري: أوافق على إرسال سؤالي إلى {provider} لتحديد موضوعه. تجنّب كتابة معلومات حساسة.": "Optional: Allow {provider} to identify the topic of my question. Avoid sharing sensitive information.",
+  "اختياري: أوافق على إرسال سؤالي إلى مزوّد ذكاء اصطناعي خارجي لتحديد موضوعه. تجنّب كتابة معلومات حساسة.": "Optional: Allow an external AI provider to identify the topic of my question. Avoid sharing sensitive information.",
   "جارٍ الرد…": "Finding an answer…",
   "أرسل السؤال": "Send question",
   "ناقش احتياجك مع فريق ديمافيو": "Discuss your needs with Demavio",

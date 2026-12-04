@@ -85,8 +85,7 @@ export function Assistant({ provider }: { provider: "gemini" | "zai" | null }) {
               {provider && (
                 <label className="assistant-ai-option">
                   <input type="checkbox" checked={aiConsent} onChange={event => setAiConsent(event.target.checked)} />
-                  <span>{tr("اختياري: أوافق على إرسال سؤالي إلى {provider} لتحديد موضوعه. تجنّب كتابة معلومات حساسة.")
-                    .replace("{provider}", provider === "zai" ? "Z.ai" : "Google Gemini")}</span>
+                  <span>{tr("اختياري: أوافق على إرسال سؤالي إلى مزوّد ذكاء اصطناعي خارجي لتحديد موضوعه. تجنّب كتابة معلومات حساسة.")}</span>
                 </label>
               )}
             </>
