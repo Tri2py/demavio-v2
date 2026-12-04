@@ -109,7 +109,6 @@ export function ProjectStory({ project: p }: { project: Row }) {
       <div className="story-copy">
         <div className="story-meta">
           <span>{tr(p.business_area.name)}</span>
-          <span className="badge">{tr(p.availability_label)}</span>
         </div>
         <h3>
           <Link href={p.url}>{tr(p.name)}</Link>
@@ -151,7 +150,6 @@ export function ProjectCard({ project: p }: { project: Row }) {
       <div className="card-body">
         <div className="meta">
           <span>{tr(p.business_area.name)}</span>
-          <span className="badge">{tr(p.availability_label)}</span>
         </div>
         <h3>
           <Link href={p.url}>{tr(p.name)}</Link>

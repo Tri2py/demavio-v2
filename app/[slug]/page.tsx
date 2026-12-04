@@ -15,7 +15,6 @@ const pages: Record<string, { title: string; icon: string; eyebrow: string }> = 
 const SERVICE_PILLARS = [
   {
     icon: "grid",
-    tag: "جاهز وقابل للتعديل",
     title: "تخصيص الأنظمة الجاهزة",
     body: "نضبط الأنظمة المنشورة على طبيعة نشاطك: الشاشات، التقارير، الصلاحيات، وتدفق الفواتير والمواعيد.",
     href: "/projects/",
@@ -23,7 +22,6 @@ const SERVICE_PILLARS = [
   },
   {
     icon: "code",
-    tag: "بناء على المقاس",
     title: "تطوير حل مخصص من الصفر",
     body: "نصمم ونبرمج نظامًا عمليًا يعكس أسلوب شغلك اليومي دون تعقيد زائد أو اشتراكات مكررة.",
     href: "/contact/?kind=new_solution",
@@ -31,7 +29,6 @@ const SERVICE_PILLARS = [
   },
   {
     icon: "shield",
-    tag: "اعتمادية ودعم",
     title: "تشغيل، تدريب، وصيانة مستمرة",
     body: "نجهّز الحل للعمل على الويب أو الهاتف أو دون اتصال، مع متابعة وتحديثات يتفق عليها الفريق معك.",
     href: "/contact/?source=services",
@@ -108,7 +105,6 @@ export default async function Content({ params }: { params: Promise<{ slug: stri
                   <span className="service-icon">
                     <Icon name={item.icon} />
                   </span>
-                  <span className="service-tag">{tr(item.tag)}</span>
                 </div>
                 <h3>{tr(item.title)}</h3>
                 <p>{tr(item.body)}</p>

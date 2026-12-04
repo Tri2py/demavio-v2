@@ -25,6 +25,7 @@
     "backup:check": "tsx scripts/check-backup.ts"
   },
   "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
     "next": "^16.4.6",
     "nodemailer": "^10.1.1",
     "pg": "^8.23.1",

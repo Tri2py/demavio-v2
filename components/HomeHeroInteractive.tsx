@@ -13,7 +13,6 @@ const SCENARIOS = [
     label: "نقاط البيع والمخزون",
     title: "دفتر مبيعات وفواتير ومخزون في مكان واحد",
     summary: "تابع الكاشير، ديون العملاء، وتنبيهات نفاد الكمية من شاشة واحدة واضحة.",
-    chips: ["فواتير باركود", "دفتر الديون", "يعمل محليًا"],
     href: "/projects/?business=retail",
     cta: "استكشف أنظمة التجارة",
   },
@@ -23,7 +22,6 @@ const SCENARIOS = [
     label: "العيادات والمواعيد",
     title: "جدولة ذكية تمنع تضارب المواعيد",
     summary: "نظّم حجوزات المراجعين، سجل الزيارات، وتذاكر الصيانة مع رابط متابعة للعميل.",
-    chips: ["تقويم يومي", "ملف المراجع", "تتبع الحالة"],
     href: "/projects/?business=services",
     cta: "استكشف أنظمة الخدمات",
   },
@@ -33,7 +31,6 @@ const SCENARIOS = [
     label: "نظام مخصص لعملك",
     title: "ناقش احتياجك مع فريق ديمافيو",
     summary: "أخبر فريقنا بما تحتاجه ليُراجع معك خيارات التخصيص والتطوير.",
-    chips: ["تخصيص", "تطوير", "دعم"],
     href: "/contact/?kind=new_solution",
     cta: "تواصل مع الفريق",
   },
@@ -106,14 +103,6 @@ export function HomeHeroInteractive() {
         <div className="creative-stage-content">
           <h2>{tr(current.title)}</h2>
           <p>{tr(current.summary)}</p>
-          <div className="creative-chips">
-            {current.chips.map((c) => (
-              <span className="creative-chip" key={c}>
-                <Icon name="check" />
-                <span>{tr(c)}</span>
-              </span>
-            ))}
-          </div>
         </div>
         <Link className="button creative-stage-cta" href={current.href}>
           <span>{tr(current.cta)}</span>
