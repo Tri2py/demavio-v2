@@ -40,10 +40,10 @@ html[data-theme="light"] {
 .icon-direction {
   transition: transform 200ms var(--ease-expo);
 }
-:is(.lp-btn-primary, .lp-all-link, .lp-journey-link, .lp-cat-pill, .creative-stage-cta, .creative-bento-cta):hover .icon-direction {
+:is(.lp-btn-primary, .lp-all-link, .lp-cat-pill, .creative-stage-cta, .creative-bento-cta):hover .icon-direction {
   transform: translateX(-4px);
 }
-html[dir="ltr"] :is(.lp-btn-primary, .lp-all-link, .lp-journey-link, .lp-cat-pill, .creative-stage-cta, .creative-bento-cta):hover .icon-direction {
+html[dir="ltr"] :is(.lp-btn-primary, .lp-all-link, .lp-cat-pill, .creative-stage-cta, .creative-bento-cta):hover .icon-direction {
   transform: translateX(4px);
 }
 
@@ -1030,22 +1030,6 @@ html[data-theme="light"] .lp-journey-card {
   color: var(--ui-muted);
   line-height: 1.78;
 }
-.lp-journey-link {
-  margin-top: auto;
-  padding-top: 0.85rem;
-  border-top: 1px solid color-mix(in srgb, var(--ui-border) 65%, transparent);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  color: var(--ui-link);
-  font-size: 0.88rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-.lp-journey-link .icon {
-  width: 0.95rem;
-  height: 0.95rem;
-}
 
 /* 6. Testimonials Grid */
 .lp-testimonials h2 {
@@ -1623,7 +1607,7 @@ html[data-theme="light"] .services-about-band {
 .lp-journey-card,
 html[data-theme="light"] .lp-journey-card {
   display: grid;
-  grid-template-columns: 4.25rem minmax(8rem, .85fr) minmax(0, 1.65fr) minmax(9rem, auto);
+  grid-template-columns: 4.25rem minmax(8rem, .85fr) minmax(0, 1.65fr);
   align-items: center;
   gap: clamp(.7rem, 2vw, 1.6rem);
   min-block-size: 0;
@@ -1638,10 +1622,9 @@ html[data-theme="light"] .lp-journey-card {
 
 .lp-journey-card::before { content: none; }
 .lp-journey-card:hover { transform: none; box-shadow: none; }
-.lp-journey-card :is(h3, p, .lp-journey-link) { margin: 0; }
+.lp-journey-card :is(h3, p) { margin: 0; }
 .lp-journey-top { justify-content: flex-start; }
 .lp-journey-top .lp-journey-icon { display: none; }
-.lp-journey-link { justify-self: start; min-block-size: 2.75rem; }
 
 .catalog-results .project-grid,
 .services-grid {
@@ -1699,7 +1682,7 @@ html[data-theme="light"] .lp-journey-card {
     gap: .4rem .75rem;
   }
 
-  .lp-journey-card :is(p, .lp-journey-link) { grid-column: 2; }
+  .lp-journey-card p { grid-column: 2; }
   .lp-journey-top { align-self: start; }
   .lp-assistant-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
   :is(.contact-layout, .supporting-layout, .assistant-layout) { grid-template-columns: minmax(0, 1fr); }

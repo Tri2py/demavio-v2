@@ -39,9 +39,6 @@ export default async function Catalog({
     <>
       <section className="page-intro catalog-intro">
         <div>
-          <span className="page-symbol">
-            <Icon name="grid" />
-          </span>
           <h1>{tr("اختر على أساس احتياجك")}</h1>
           <p>
             {tr(

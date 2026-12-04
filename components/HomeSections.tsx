@@ -80,10 +80,6 @@ export function HomeSections() {
                 "راجع المميزات المنفذة والقيود، وافتح التجربة المتاحة لتفهم كيف يمكن للمشروع أن يخدمك.",
               )}
             </p>
-            <Link className="lp-journey-link" href="/projects/">
-              <span>{tr("ابدأ من الكتالوج")}</span>
-              <Icon name="arrow" />
-            </Link>
           </article>
 
           <article className="lp-journey-card">
@@ -99,10 +95,6 @@ export function HomeSections() {
                 "اختر المشروع أو التخصيص الذي تحتاجه. تراجع بياناتك وملخص احتياجك قبل تأكيد حفظ الطلب.",
               )}
             </p>
-            <Link className="lp-journey-link" href="/contact/">
-              <span>{tr("جهّز طلبك")}</span>
-              <Icon name="arrow" />
-            </Link>
           </article>
 
           <article className="lp-journey-card">
@@ -118,10 +110,6 @@ export function HomeSections() {
                 "نتواصل معك لمراجعة نطاق العمل والسعر وحقوق الاستخدام وموعد التسليم. الاتفاق يتم مباشرة مع الفريق.",
               )}
             </p>
-            <Link className="lp-journey-link" href="/contact/">
-              <span>{tr("تواصل معنا")}</span>
-              <Icon name="arrow" />
-            </Link>
           </article>
         </div>
       </section>
