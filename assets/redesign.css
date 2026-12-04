@@ -1676,3 +1676,34 @@ html[data-theme="light"] .lp-journey-card {
   block-size: 1em;
   align-self: center;
 }
+
+.project-detail-intro,
+.project-detail-content {
+  max-inline-size: 72rem;
+  margin-inline: auto;
+}
+.project-detail-heading {
+  display: block;
+}
+.project-detail-heading > div > p {
+  max-inline-size: 65ch;
+}
+.project-detail-heading .detail-actions {
+  flex-flow: row wrap;
+  align-items: center;
+  margin-block: 1rem;
+}
+.project-detail-content {
+  display: grid;
+  gap: 1rem;
+  padding-block-end: 2rem;
+}
+.project-detail-content > :is(section, figure) {
+  min-inline-size: 0;
+  margin: 0;
+}
+.project-detail-content .project-detail-media {
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}

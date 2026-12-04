@@ -39,24 +39,6 @@ function useProjectImageSource(src: string) {
   return visible;
 }
 
-export function MediaImage({ src, alt }: { src: string; alt: string }) {
-  const tr = useTranslation(),
-    [failed, setFailed] = useState("");
-  const resolved = useProjectImageSource(src);
-  return failed === resolved ? (
-    <p className="notice" role="status">
-      {tr("تعذر تحميل الصورة.")} {alt}
-    </p>
-  ) : (
-    <img
-      className="project-detail-media"
-      src={resolved}
-      alt={alt}
-      loading="lazy"
-      onError={() => setFailed(resolved)}
-    />
-  );
-}
 export function ProjectVisual({ project: p }: { project: Row }) {
   const tr = useTranslation();
   const [failed, setFailed] = useState("");
