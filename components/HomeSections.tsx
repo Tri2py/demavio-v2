@@ -56,7 +56,6 @@ export function HomeSections({ externalAI = false }: { externalAI?: boolean }) {
               <span className="lp-blueprint-dot" aria-hidden="true" />
               <span>{tr("مخطط الحل الموجّه")}</span>
             </span>
-            <span className="lp-blueprint-pill">{tr("٣ خطوات واضحة")}</span>
           </div>
 
           <ol className="lp-blueprint-steps">
@@ -66,7 +65,6 @@ export function HomeSections({ externalAI = false }: { externalAI?: boolean }) {
               </span>
               <div className="lp-step-body">
                 <div className="lp-step-meta">
-                  <span className="lp-step-num">{tr("٠١")}</span>
                   <strong>{tr("١. صف عملك بكلامك")}</strong>
                 </div>
                 <p>{tr("«عندي محل وبسجّل المبيعات والديون على دفتر. بدي طريقة أوضح لمتابعة الشغل.»")}</p>
@@ -78,7 +76,6 @@ export function HomeSections({ externalAI = false }: { externalAI?: boolean }) {
               </span>
               <div className="lp-step-body">
                 <div className="lp-step-meta">
-                  <span className="lp-step-num">{tr("٠٢")}</span>
                   <strong>{tr("٢. نحدد الأجهزة والمميزات والقيود")}</strong>
                 </div>
                 <p>{tr("نطابق احتياجك مع المشاريع المتاحة أو نقترح بنية حل جديدة.")}</p>
@@ -90,7 +87,6 @@ export function HomeSections({ externalAI = false }: { externalAI?: boolean }) {
               </span>
               <div className="lp-step-body">
                 <div className="lp-step-meta">
-                  <span className="lp-step-num">{tr("٠٣")}</span>
                   <strong>{tr("٣. راجع الخطة وأرسلها للتنفيذ")}</strong>
                 </div>
                 <p>{tr("حل واضح تراجعه وتعدّله بالكامل قبل إرساله إلى فريقنا.")}</p>
@@ -98,20 +94,6 @@ export function HomeSections({ externalAI = false }: { externalAI?: boolean }) {
             </li>
           </ol>
 
-          <div className="lp-blueprint-foot">
-            <span>
-              <Icon name="check" />
-              <span>{tr("مطابقة المشاريع")}</span>
-            </span>
-            <span>
-              <Icon name="layers" />
-              <span>{tr("خطة تنفيذ منظّمة")}</span>
-            </span>
-            <span>
-              <Icon name="shield" />
-              <span>{tr("مراجعة قبل الحفظ")}</span>
-            </span>
-          </div>
         </div>
       </section>
 

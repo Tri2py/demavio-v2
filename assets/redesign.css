@@ -1581,3 +1581,127 @@ html[data-theme="light"] .services-about-band {
     justify-content: flex-start;
   }
 }
+
+/* Public pages use a quieter layout so copy and actions lead. */
+#main .page-intro {
+  padding-block: clamp(1.5rem, 4vw, 3.5rem) clamp(1rem, 2.5vw, 1.75rem);
+  margin-block-end: clamp(1.15rem, 3vw, 2rem);
+}
+
+#main .page-intro::before {
+  content: none;
+}
+
+#main .page-intro h1 {
+  max-inline-size: 24ch;
+  font-size: clamp(1.85rem, 1.35rem + 2.1vw, 3.35rem);
+  text-wrap: balance;
+}
+
+#main .page-intro > p {
+  max-inline-size: 62ch;
+  text-wrap: pretty;
+}
+
+.lp-assistant-band {
+  border-radius: 1.25rem;
+  padding: clamp(1.15rem, 3.4vw, 3rem);
+}
+
+.lp-blueprint-panel {
+  padding: clamp(.85rem, 2vw, 1.3rem);
+  box-shadow: none;
+}
+
+.lp-journey-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  border-block-start: 1px solid var(--ui-border);
+}
+
+.lp-journey-card,
+html[data-theme="light"] .lp-journey-card {
+  display: grid;
+  grid-template-columns: 4.25rem minmax(8rem, .85fr) minmax(0, 1.65fr) minmax(9rem, auto);
+  align-items: center;
+  gap: clamp(.7rem, 2vw, 1.6rem);
+  min-block-size: 0;
+  padding: 1.05rem .25rem;
+  border: 0;
+  border-block-end: 1px solid var(--ui-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+.lp-journey-card::before { content: none; }
+.lp-journey-card:hover { transform: none; box-shadow: none; }
+.lp-journey-card :is(h3, p, .lp-journey-link) { margin: 0; }
+.lp-journey-top { justify-content: flex-start; }
+.lp-journey-top .lp-journey-icon { display: none; }
+.lp-journey-link { justify-self: start; min-block-size: 2.75rem; }
+
+.catalog-results .project-grid,
+.services-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.75rem), 1fr));
+  gap: clamp(.9rem, 2.2vw, 1.65rem);
+}
+
+.catalog-results .project-card,
+.services-grid .service-card,
+.supporting-layout :is(.reading-panel, .content-rail),
+.contact-layout .intake-panel,
+.assistant-layout :is(.conversation-panel, .discovery-summary) {
+  min-inline-size: 0;
+  border-radius: 1rem;
+  box-shadow: none;
+}
+
+.catalog-results .catalog-empty { grid-column: 1 / -1; }
+.services-grid .service-card-link { min-block-size: 2.75rem; }
+.services-grid .service-card h3 { text-wrap: balance; }
+.services-about-band {
+  border-radius: 1rem;
+  padding: clamp(1rem, 3vw, 2.25rem);
+}
+
+.assistant-composer .assistant-ai-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .75rem;
+  margin: .65rem 0;
+  padding: .8rem .9rem;
+  border: 1px solid var(--ui-border);
+  border-radius: .75rem;
+  background: var(--ui-panel);
+  cursor: pointer;
+}
+
+.assistant-ai-option:has(input:checked) {
+  border-color: var(--ui-link);
+  background: color-mix(in srgb, var(--ui-link) 9%, var(--ui-panel));
+}
+
+.assistant-ai-option input { margin-block-start: .35rem; }
+.assistant-ai-option strong,
+.assistant-ai-option small { display: block; }
+.assistant-ai-option small { margin-block-start: .2rem; color: var(--ui-muted); line-height: 1.7; }
+.result-heading { scroll-margin-block-start: 5rem; }
+
+@media (max-width: 720px) {
+  .lp-journey-card,
+  html[data-theme="light"] .lp-journey-card {
+    grid-template-columns: 2.2rem minmax(0, 1fr);
+    padding-block: .95rem;
+    gap: .4rem .75rem;
+  }
+
+  .lp-journey-card :is(p, .lp-journey-link) { grid-column: 2; }
+  .lp-journey-top { align-self: start; }
+  .lp-assistant-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+  :is(.contact-layout, .supporting-layout, .assistant-layout) { grid-template-columns: minmax(0, 1fr); }
+  .assistant-composer > button[type="submit"] { inline-size: 100%; }
+}

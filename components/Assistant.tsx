@@ -44,7 +44,9 @@ export function Assistant({ externalAI = null }: { externalAI?: "gemini" | "zai"
     [error, setError] = useState("");
   const [goal, setGoal] = useState("find"), [slow,setSlow]=useState(false);
   const messageField=useRef<HTMLTextAreaElement>(null);
+  const resultHeading=useRef<HTMLHeadingElement>(null);
   useEffect(()=>{if(!busy){setSlow(false);return;}const timer=setTimeout(()=>setSlow(true),10000);return()=>clearTimeout(timer);},[busy]);
+  useEffect(()=>{if(output) resultHeading.current?.focus();},[output]);
   function revise(instruction:string){setMessage(tr(instruction));messageField.current?.focus();}
 
   async function send(requirements?: Row, instruction?: string) {
@@ -213,26 +215,31 @@ export function Assistant({ externalAI = null }: { externalAI?: "gemini" | "zai"
           </label>
         )}
         {!session && externalAI && (
-          <label className="check">
+          <label className="assistant-ai-option">
             <input type="checkbox" checked={aiConsent} onChange={e => setAIConsent(e.target.checked)} />
-            <span>{tr("اختياري: أسمح بإرسال وصف المشكلة وملخص الاحتياج والمقترح السابق إلى {provider} لإعداد خطة أو تعديلها. يرجى تجنّب المعلومات الحساسة. يبقى البحث في المشاريع متاحًا دون هذه الموافقة.")
-              .replace("{provider}", externalAI === "zai" ? "Z.ai" : "Google Gemini")}</span>
+            <span>
+              <strong>{tr("إعداد خطة بالذكاء الاصطناعي")}</strong>
+              <small>{tr("بموافقتك، نعالج وصف المشكلة وملخصها والمقترح السابق عبر {provider}. تجنّب كتابة معلومات حساسة. قد يستغرق الرد نحو نصف دقيقة.")
+                .replace("{provider}", externalAI === "zai" ? "Z.ai" : "Google Gemini")}</small>
+            </span>
           </label>
         )}
           <button type="submit" disabled={busy}>
-            {busy ? tr("جارٍ إعداد الحل…") : output ? tr("حدّث الحل") : tr("صمّم حلك الآن")}
+            {busy ? tr("جارٍ إعداد الحل…") : output ? tr("حدّث الحل") : aiConsent || goal === "solve" ? tr("صمّم حلك الآن") : tr("ابحث عن مشروع مناسب")}
             <Icon name="search" />
           </button>
         </form>
         {output && (
           <div className="discovery-results">
             <p role="status" className="visually-hidden">{tr("تم تحديث الحل والملخص.")}</p>
-            <p className="status-note">{tr(output.provider_status === "ready"
+            <p className="status-note">{tr(output.solution_source === "local"
+              ? "أعددنا خطة أولية من وصفك لتراجعها مع فريقنا."
+              : output.provider_status === "ready"
               ? "أُعدّ المقترح بمساعدة الذكاء الاصطناعي. المشاريع المعروضة مأخوذة من كتالوج المشاريع المنشورة."
               : ["unavailable", "quota_exceeded"].includes(output.provider_status)
                 ? "تعذّر إعداد مقترح بالذكاء الاصطناعي الآن. يمكنك مراجعة نتائج البحث وتعديل الملخص."
                 : "نستخدم البحث المحلي؛ يمكنك تصحيح الملخص والحقول.")}</p>
-            <h3 className="result-heading">{tr("الخطوة المناسبة لاحتياجك")}</h3>
+            <h3 className="result-heading" ref={resultHeading} tabIndex={-1}>{tr("الخطوة المناسبة لاحتياجك")}</h3>
             {output.solution && (
               <>
               <SolutionPlan solution={output.solution} busy={busy} onProceed={() => handoff(true)} />

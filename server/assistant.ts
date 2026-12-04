@@ -5,7 +5,7 @@ import { translator, type Locale } from "./translations";
 import { localizeContent } from "./content";
 import { normalizeText, mentions, offlineRequirement } from "./discovery";
 import { assistantMode, extractWithAssistant, type ProviderStatus } from "./assistant-provider";
-import { solutionBrief, type Solution } from "./solution";
+import { draftLocalPlan, solutionBrief, type Solution } from "./solution";
 export const normalize = normalizeText;
 export async function workflow(
   previous: Requirements,
@@ -128,6 +128,8 @@ export async function workflow(
     // A phone alone does not imply native Android/iOS development.
     if (platforms.length) r.platforms = platforms;
   }
+  const localPlan = !solution && providerStatus !== "ready" ? draftLocalPlan(r, locale) : null;
+  solution ??= localPlan;
   const ranked = catalog
     .map((p) => {
       const displayProject = localizeContent(p, locale);
@@ -244,6 +246,7 @@ export async function workflow(
   const result = {
     mode: providerStatus === "ready" ? assistantMode() : "structured_search",
     provider_status: providerStatus,
+    solution_source: localPlan ? "local" : solution ? "ai" : null,
     requirements: r,
     solution,
     outcome,

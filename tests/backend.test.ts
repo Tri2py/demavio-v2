@@ -1147,6 +1147,22 @@ test("Z.ai requires consent for Z.ai and redacts contact details before generati
   }
 });
 
+test("local assistant draft stays available without an external provider and keeps the offline requirement", async () => {
+  const { solutionSchema } = await import("../server/solution");
+  const result = await workflow(
+    requirementsSchema.parse({ goal: "solve" }),
+    "I need to track repair requests and handoffs. The workflow must work offline.",
+    undefined,
+    "en",
+    false,
+  );
+  assert.equal(result.mode, "structured_search");
+  assert.equal(result.solution_source, "local");
+  assert.equal(result.requirements.offline, true);
+  assert.ok(solutionSchema.safeParse(result.solution).success);
+  assert.match(result.solution!.implementation_steps.join(" "), /without an internet connection/);
+});
+
 test("Gemini extracts dialect needs while server keeps projects authoritative and contact text private", async () => {
   const { extractWithGemini } = await import("../server/assistant-provider");
   const saved = { provider:process.env.ASSISTANT_PROVIDER, key:process.env.GEMINI_API_KEY, limit:process.env.ASSISTANT_GEMINI_DAILY_LIMIT };
