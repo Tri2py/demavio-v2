@@ -6,6 +6,8 @@ import { enquiryStatusLabels } from "@/server/enquiry-status-labels";
 type Result = {
   reference: string;
   kind: string;
+  description: string;
+  summary: string;
   projects: string[];
   created_at: string;
   history: { current: string; created_at: string }[];
@@ -107,6 +109,15 @@ export function TrackEnquiry({ reference = "" }: { reference?: string }) {
                   <dd>{new Intl.ListFormat(locale).format(result.projects.map(tr))}</dd>
                 </div>
               )}
+              {[
+                ["وصف الطلب", result.description],
+                ["الملخص", result.summary],
+              ].map(([label, value]) => value && (
+                <div key={label} style={{ gridColumn: "1 / -1", minInlineSize: 0 }}>
+                  <dt>{tr(label)}</dt>
+                  <dd dir="auto" style={{ overflowWrap: "anywhere" }}>{value}</dd>
+                </div>
+              ))}
             </dl>
             {history.length > 0 && (
               <>

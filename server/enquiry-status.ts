@@ -21,7 +21,7 @@ export async function trackEnquiry(input: unknown) {
     .replace(/[٠-٩]/g, (c) => String("٠١٢٣٤٥٦٧٨٩".indexOf(c)))
     .replace(/[\s()\-]/g, "");
   const row = await one(
-    "SELECT id,reference,kind,status,created_at FROM platform_app_enquiry WHERE reference=? AND ((email<>'' AND lower(email)=?) OR (phone<>'' AND phone=?))",
+    "SELECT id,reference,kind,problem,summary,status,created_at FROM platform_app_enquiry WHERE reference=? AND ((email<>'' AND lower(email)=?) OR (phone<>'' AND phone=?))",
     d.reference,
     d.contact.toLowerCase(),
     phone,
@@ -48,10 +48,12 @@ export async function trackEnquiry(input: unknown) {
       return [];
     }
   });
-  // Return only enquiry metadata and catalog names, without private text or contacts.
+  // Include the submitted description and brief after matching the contact method.
   return {
     reference: row.reference,
     kind: row.kind as string,
+    description: typeof row.problem === "string" ? row.problem : "",
+    summary: typeof row.summary === "string" ? row.summary : "",
     projects,
     status: row.status,
     created_at: row.created_at,
