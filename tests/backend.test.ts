@@ -1377,13 +1377,16 @@ test("a valid solution slower than the old twelve-second deadline is accepted", 
   }
 });
 
-test("public tracking requires matching contact and exposes only status history", async () => {
+test("public tracking requires matching contact and exposes request metadata without private text", async () => {
   const { trackEnquiry } = await import("../server/enquiry-status");
-  const saved = await saveEnquiry({...payload(),email:"tracking-private@example.test",phone:"+963 944 123 456",summary:"Private solution body"});
+  const project = (await projects())[0];
+  const saved = await saveEnquiry({...payload(),email:"tracking-private@example.test",phone:"+963 944 123 456",summary:"Private solution body",project_ids:[project.id]});
   const row = await one("SELECT * FROM platform_app_enquiry WHERE reference=?",saved.reference);
   await updateEnquiry(owner,row!.id,{status:"review",note:"Private internal note"});
   const result = await trackEnquiry({reference:saved.reference.toLowerCase(),contact:" TRACKING-PRIVATE@example.test "});
-  assert.deepEqual(Object.keys(result).sort(),["created_at","history","reference","status"]);
+  assert.deepEqual(Object.keys(result).sort(),["created_at","history","kind","projects","reference","status"]);
+  assert.equal(result.kind,"general");
+  assert.deepEqual(result.projects,[project.name]);
   assert.equal(result.status,"review");
   assert.deepEqual(result.history.map((h:Row)=>h.current),["new","review"]);
   assert.deepEqual(Object.keys(result.history[0]).sort(),["created_at","current"]);

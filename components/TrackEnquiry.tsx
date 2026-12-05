@@ -5,9 +5,17 @@ import { useTranslation, useLocale } from "./Preferences";
 import { enquiryStatusLabels } from "@/server/enquiry-status-labels";
 type Result = {
   reference: string;
-  status: string;
+  kind: string;
+  projects: string[];
   created_at: string;
   history: { current: string; created_at: string }[];
+};
+const enquiryKinds: Record<string, string> = {
+  general: "استفسار عام",
+  purchase: "استفسار عن مشروع",
+  customization: "تخصيص مشروع",
+  new_solution: "حل جديد",
+  maintenance: "صيانة",
 };
 export function TrackEnquiry({ reference = "" }: { reference?: string }) {
   const tr = useTranslation(),
@@ -15,10 +23,12 @@ export function TrackEnquiry({ reference = "" }: { reference?: string }) {
   const [result, setResult] = useState<Result | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  const history = result?.history.filter((entry) => entry.current !== "new") ?? [];
+  const dates = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
   return (
     <div className="tracking-layout">
       <section className="form-panel" aria-busy={busy}>
-        <h2>{tr("تحقق من حالة طلبك")}</h2>
+        <h2>{tr("ابحث عن طلبك")}</h2>
         <form
           onSubmit={async (e) => {
             e.preventDefault();
@@ -66,7 +76,7 @@ export function TrackEnquiry({ reference = "" }: { reference?: string }) {
             {tr("استخدم نفس البريد أو رقم الهاتف الذي أدخلته عند حفظ الطلب.")}
           </p>
           <button type="submit" disabled={busy}>
-            {tr(busy ? "جارٍ التحقق…" : "عرض حالة الطلب")}
+            {tr(busy ? "جارٍ التحقق…" : "عرض تفاصيل الطلب")}
           </button>
         </form>
         {error && (
@@ -76,24 +86,43 @@ export function TrackEnquiry({ reference = "" }: { reference?: string }) {
         )}
         {busy && <p role="status">{tr("نبحث عن طلبك…")}</p>}
         {result && (
-          <div className="tracking-result" role="status">
-            <p>
-              <bdi>{result.reference}</bdi>
-            </p>
-            <h3>{tr(enquiryStatusLabels[result.status])}</h3>
-            <ol className="tracking-timeline">
-              {result.history.map((entry, i) => (
-                <li key={i}>
-                  <strong>{tr(enquiryStatusLabels[entry.current])}</strong>
-                  <time dateTime={entry.created_at}>
-                    {new Intl.DateTimeFormat(locale, {
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                    }).format(new Date(entry.created_at))}
-                  </time>
-                </li>
-              ))}
-            </ol>
+          <div className="tracking-result" aria-live="polite">
+            <h3>{tr("تفاصيل الطلب")}</h3>
+            <dl className="review-details">
+              <div>
+                <dt>{tr("مرجع الطلب")}</dt>
+                <dd><bdi>{result.reference}</bdi></dd>
+              </div>
+              <div>
+                <dt>{tr("نوع الطلب")}</dt>
+                <dd>{tr(enquiryKinds[result.kind] ?? "استفسار عام")}</dd>
+              </div>
+              <div>
+                <dt>{tr("تاريخ حفظ الطلب")}</dt>
+                <dd><time dateTime={result.created_at}>{dates.format(new Date(result.created_at))}</time></dd>
+              </div>
+              {result.projects.length > 0 && (
+                <div>
+                  <dt>{tr("المشاريع المختارة")}</dt>
+                  <dd>{new Intl.ListFormat(locale).format(result.projects.map(tr))}</dd>
+                </div>
+              )}
+            </dl>
+            {history.length > 0 && (
+              <>
+                <h4>{tr("تحديثات الطلب")}</h4>
+                <ol className="tracking-timeline">
+                  {history.map((entry, i) => (
+                    <li key={i}>
+                      <strong>{tr(enquiryStatusLabels[entry.current])}</strong>
+                      <time dateTime={entry.created_at}>
+                        {dates.format(new Date(entry.created_at))}
+                      </time>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
           </div>
         )}
       </section>
@@ -101,7 +130,7 @@ export function TrackEnquiry({ reference = "" }: { reference?: string }) {
         <h2>{tr("متابعة واضحة وخصوصية محفوظة")}</h2>
         <p>
           {tr(
-            "نعرض حالة الطلب وسجل انتقالاته فقط. تفاصيل الحل وبيانات التواصل والملاحظات الداخلية لا تظهر هنا.",
+            "نعرض تفاصيل الطلب الأساسية وتحديثاته بعد التحقق من المرجع ووسيلة التواصل.",
           )}
         </p>
         <p>{tr("المرجع يؤكد الحفظ، وليس قبول عرض أو موعد تسليم.")}</p>

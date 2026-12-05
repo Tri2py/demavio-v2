@@ -21,7 +21,7 @@ export async function trackEnquiry(input: unknown) {
     .replace(/[٠-٩]/g, (c) => String("٠١٢٣٤٥٦٧٨٩".indexOf(c)))
     .replace(/[\s()\-]/g, "");
   const row = await one(
-    "SELECT id,reference,status,created_at FROM platform_app_enquiry WHERE reference=? AND ((email<>'' AND lower(email)=?) OR (phone<>'' AND phone=?))",
+    "SELECT id,reference,kind,status,created_at FROM platform_app_enquiry WHERE reference=? AND ((email<>'' AND lower(email)=?) OR (phone<>'' AND phone=?))",
     d.reference,
     d.contact.toLowerCase(),
     phone,
@@ -36,9 +36,23 @@ export async function trackEnquiry(input: unknown) {
     "SELECT current,created_at FROM platform_app_enquirystatushistory WHERE enquiry_id=? ORDER BY id",
     row.id,
   );
-  // An explicit allowlist: no names, contacts, brief, internal notes, staff or closure reasons.
+  const snapshots = await all(
+    "SELECT content FROM platform_app_enquiryprojectsnapshot WHERE enquiry_id=? ORDER BY id",
+    row.id,
+  );
+  const projects = snapshots.flatMap(({ content }): string[] => {
+    try {
+      const snapshot = typeof content === "string" ? JSON.parse(content) : content;
+      return typeof snapshot?.name === "string" && snapshot.name ? [snapshot.name] : [];
+    } catch {
+      return [];
+    }
+  });
+  // Return only enquiry metadata and catalog names, without private text or contacts.
   return {
     reference: row.reference,
+    kind: row.kind as string,
+    projects,
     status: row.status,
     created_at: row.created_at,
     history,
