@@ -1,10 +1,10 @@
 "use client";
+import { DisclosureLabel } from "./DisclosureLabel";
 import { useTranslation } from "@/components/Preferences";
 
 import { useState, useRef } from "react";
 import Link from "next/link";
 import { post } from "./api";
-import { Icon } from "./Icon";
 import { FlowSteps } from "./FlowSteps";
 type Draft = {
   kind: string;
@@ -108,7 +108,6 @@ export function ContactForm({
     return (
       <section className="contact-saved" role="status">
         <FlowSteps step={2} />
-        <div className="saved-symbol"><Icon name="check" /></div>
         <h2>{tr("تم حفظ طلبك")}</h2>
         <p>
           {tr("مرجع الطلب:")}
@@ -189,7 +188,6 @@ export function ContactForm({
                 onClick={confirm}
               >
                 {busy ? tr("جارٍ الحفظ…") : tr("أؤكد حفظ الطلب")}
-                <Icon name="check" />
               </button>
               <button
                 type="button"
@@ -235,6 +233,7 @@ export function ContactForm({
                   <summary>
                     {tr(requiresProject ? "اختر المشروع" : "ربط الطلب بمشروع (اختياري)")}
                     {selectedProjects.length > 0 && <bdi>{selectedProjects.length} / 3</bdi>}
+                    <DisclosureLabel />
                   </summary>
                   <fieldset>
                     <legend className="visually-hidden">{tr("المشاريع المختارة")}</legend>
@@ -318,7 +317,7 @@ export function ContactForm({
                 open={kind === "new_solution" || !!(values.business || values.problem)}
                 onInvalidCapture={event => { event.currentTarget.open = true; }}
               >
-                <summary>{tr(kind === "new_solution" ? "تفاصيل النشاط والمشكلة" : "النشاط والمشكلة (اختياري)")}</summary>
+                <summary>{tr(kind === "new_solution" ? "تفاصيل النشاط والمشكلة" : "النشاط والمشكلة (اختياري)")} <DisclosureLabel /></summary>
                 <div className="form-grid">
                   <label className="full">
                     <span>{tr("النشاط")} {kind === "new_solution" && <span className="required-label">{tr("مطلوب")}</span>}</span>
@@ -341,7 +340,7 @@ export function ContactForm({
                 </div>
               </details>
               <details className="optional-intake full" open={!!(values.budget || values.timing)}>
-                <summary>{tr("الميزانية والموعد (اختياري)")}</summary>
+                <summary>{tr("الميزانية والموعد (اختياري)")} <DisclosureLabel /></summary>
                 <div className="form-grid">
               <label>
                 {tr("الميزانية (اختياري)")}
@@ -364,13 +363,11 @@ export function ContactForm({
             </div>
             <button type="submit" className="intake-next">
               {tr("مراجعة الطلب")}
-              <Icon name="arrow" />
             </button>
           </form>
         )}
       </section>
       <aside className="contact-aside intake-aside">
-        <span className="section-symbol"><Icon name="chat" /></span>
         <h2>{tr("خطوة واضحة قبل التواصل")}</h2>
         <ol>
           <li>{tr("صف الاحتياج وحدد وسيلة التواصل.")}</li>

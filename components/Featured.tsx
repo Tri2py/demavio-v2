@@ -3,7 +3,6 @@ import { useLocale, useTranslation } from "@/components/Preferences";
 
 import { useState, useRef } from "react";
 import Link from "next/link";
-import { Icon } from "./Icon";
 import type { Row } from "@/server/db";
 export function Featured({ projects }: { projects: Row[] }) {
   const tr = useTranslation();
@@ -43,19 +42,16 @@ export function Featured({ projects }: { projects: Row[] }) {
             onClick={() => change(index - 1)}
             aria-label={tr("المشروع السابق")}
           >
-            <Icon name="arrow" />
           </button>
           <button
             type="button"
             onClick={() => change(index + 1)}
             aria-label={tr("المشروع التالي")}
           >
-            <Icon name="arrow" />
           </button>
         </div>
         <Link href="/projects/">
           {tr("كل المشاريع")}
-          <Icon name="arrow" />
         </Link>
       </div>
       <div
@@ -65,11 +61,6 @@ export function Featured({ projects }: { projects: Row[] }) {
       >
         <div className="capability-board">
           <div className="board-orbit" aria-hidden="true" />
-          <span className="board-symbol">
-            <Icon
-              name={p.business_area.slug === "retail" ? "store" : "calendar"}
-            />
-          </span>
           <div className="board-heading">{tr(p.business_area.name)}</div>
           <ul className="card-feature-list">
             {p.features
@@ -77,7 +68,6 @@ export function Featured({ projects }: { projects: Row[] }) {
               .slice(0, 3)
               .map((f: Row) => (
                 <li key={f.id}>
-                  <Icon name="check" />
                   {tr(f.name)}
                 </li>
               ))}
@@ -102,7 +92,6 @@ export function Featured({ projects }: { projects: Row[] }) {
           <div className="featured-links">
             <Link className="text-link" href={p.url}>
               {tr("اكتشف المشروع")}
-              <Icon name="arrow" />
             </Link>
             {p.demos.some((d: Row) => d.available) && (
               <Link

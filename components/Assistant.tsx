@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { post } from "./api";
-import { Icon } from "./Icon";
 import { useTranslation } from "./Preferences";
 
 type Session = { conversation_id: string; token: string };
@@ -63,7 +62,7 @@ export function Assistant({ provider }: { provider: "gemini" | "zai" | null }) {
   return (
     <div className="assistant-layout assistant-layout-single">
       <section className="conversation-panel site-guide" aria-labelledby="site-guide-title">
-        <h2 id="site-guide-title"><Icon name="chat" duotone /> {tr("كيف نساعدك على الموقع؟")}</h2>
+        <h2 id="site-guide-title">{tr("كيف نساعدك على الموقع؟")}</h2>
         <div className="assistant-starters-list">
           {examples.map(example => (
             <button key={example} className="assistant-starter-chip" type="button" disabled={busy}

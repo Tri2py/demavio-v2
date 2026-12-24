@@ -3,12 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useTranslation } from "@/components/Preferences";
-import { Icon } from "./Icon";
 
 const SCENARIOS = [
   {
     id: "retail",
-    icon: "store",
     label: "نقاط البيع والمخزون",
     title: "دفتر مبيعات وفواتير ومخزون في مكان واحد",
     summary: "تابع الكاشير، ديون العملاء، وتنبيهات نفاد الكمية من شاشة واحدة واضحة.",
@@ -17,7 +15,6 @@ const SCENARIOS = [
   },
   {
     id: "services",
-    icon: "calendar",
     label: "العيادات والمواعيد",
     title: "جدولة ذكية تمنع تضارب المواعيد",
     summary: "نظّم حجوزات المراجعين، سجل الزيارات، وتذاكر الصيانة مع رابط متابعة للعميل.",
@@ -26,7 +23,6 @@ const SCENARIOS = [
   },
   {
     id: "custom",
-    icon: "code",
     label: "نظام مخصص لعملك",
     title: "ناقش احتياجك مع فريق ديمافيو",
     summary: "أخبر فريقنا بما تحتاجه ليُراجع معك خيارات التخصيص والتطوير.",
@@ -72,7 +68,6 @@ export function HomeHeroInteractive() {
                 }
               }}
             >
-              <Icon name={s.icon} />
               <span>{tr(s.label)}</span>
             </button>
           ))}
@@ -86,16 +81,12 @@ export function HomeHeroInteractive() {
         aria-labelledby={`stage-tab-${current.id}`}
         tabIndex={0}
       >
-        <div className="creative-stage-icon">
-          <Icon name={current.icon} />
-        </div>
         <div className="creative-stage-content">
           <h3>{tr(current.title)}</h3>
           <p>{tr(current.summary)}</p>
         </div>
         <Link className="button creative-stage-cta" href={current.href}>
           <span>{tr(current.cta)}</span>
-          <Icon name="arrow" />
         </Link>
       </div>
     </div>

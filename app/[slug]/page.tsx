@@ -3,29 +3,25 @@ import { localizeContent } from "@/server/content";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { one } from "@/server/db";
-import { Icon } from "@/components/Icon";
 import { ServicesOverview } from "@/components/ServicesOverview";
 
-const pages: Record<string, { title: string; icon: string; eyebrow: string }> = {
-  services: { title: "الخدمات وعن المنصة", icon: "code", eyebrow: "استوديو الحلول الرقمية" },
-  faq: { title: "الأسئلة الشائعة", icon: "chat", eyebrow: "توضيحات سريعة" },
-  privacy: { title: "الخصوصية", icon: "shield", eyebrow: "البيانات والحفظ" },
-  "demo-terms": { title: "شروط التجربة", icon: "document", eyebrow: "بيئة المعاينة" },
+const pages: Record<string, { title: string }> = {
+  services: { title: "الخدمات وعن المنصة" },
+  faq: { title: "الأسئلة الشائعة" },
+  privacy: { title: "الخصوصية" },
+  "demo-terms": { title: "شروط التجربة" },
 };
 
 const ABOUT_PILLARS = [
   {
-    icon: "layers",
     title: "معاينة حية قبل أي التزام",
     body: "افهم المميزات المنفذة والقيود وشاهد التجارب المتاحة بحرية ودون إنشاء حساب.",
   },
   {
-    icon: "document",
     title: "دليل لاستخدام الموقع",
     body: "مساعد الموقع يجيب عن خدماتنا ويرشدك إلى الصفحة المناسبة.",
   },
   {
-    icon: "users",
     title: "اتفاق مباشر مع الفريق",
     body: "لا يوجد دفع تلقائي أو وعود غامضة؛ نراجع النطاق والسعر وموعد التسليم معك مباشرة.",
   },
@@ -67,10 +63,6 @@ export default async function Content({ params }: { params: Promise<{ slug: stri
 
         <section id="about" className="services-about-band" aria-labelledby="about-merged-title">
           <div className="services-about-head">
-            <span className="lp-section-badge">
-              <Icon name="info" />
-              <span>{tr("عن المنصة")}</span>
-            </span>
             <h2 id="about-merged-title">{tr("لماذا بنينا ديمافيو بهذه الطريقة؟")}</h2>
             <p>
               {tr("تساعدك المنصة على فهم المشاريع المنشورة وتجربتها عمليًا، وتجهيز طلب واضح ومرتب قبل بدء أي اتفاق أو تطوير.")}
@@ -79,9 +71,6 @@ export default async function Content({ params }: { params: Promise<{ slug: stri
           <div className="services-about-grid">
             {ABOUT_PILLARS.map((pillar) => (
               <article className="services-about-card" key={pillar.title}>
-                <span className="service-icon">
-                  <Icon name={pillar.icon} />
-                </span>
                 <h3>{tr(pillar.title)}</h3>
                 <p>{tr(pillar.body)}</p>
               </article>
@@ -110,10 +99,6 @@ export default async function Content({ params }: { params: Promise<{ slug: stri
               </div>
             ) : (
               <div className="services-workflow-note">
-                <span className="lp-section-badge">
-                  <Icon name="check" />
-                  <span>{tr("منهجية واضحة")}</span>
-                </span>
                 <h2>{tr("كيف تبدأ معنا في ٣ خطوات؟")}</h2>
                 <ol className="services-checklist">
                   <li>
@@ -133,14 +118,10 @@ export default async function Content({ params }: { params: Promise<{ slug: stri
             )}
           </article>
           <aside className="content-rail">
-            <span className="section-symbol">
-              <Icon name="chat" />
-            </span>
             <h2>{tr("لديك سؤال أو احتياج؟")}</h2>
             <p>{tr("نراجع التفاصيل معك قبل الاتفاق.")}</p>
             <Link className="button" href="/contact/?source=services">
               <span>{tr("تواصل مع الفريق")}</span>
-              <Icon name="arrow" />
             </Link>
             <div className="rail-links">
               <Link href="/projects/">{tr("المشاريع")}</Link>
@@ -156,13 +137,8 @@ export default async function Content({ params }: { params: Promise<{ slug: stri
     <>
       <section className="page-intro supporting-intro">
         <Link className="back-link" href="/">
-          <Icon name="arrow" />
           <span>{tr("الرئيسية")}</span>
         </Link>
-        <span className="lp-section-badge">
-          <Icon name={pages[slug].icon} />
-          <span>{tr(pages[slug].eyebrow)}</span>
-        </span>
         <h1>{tr(approved ? page.title : pages[slug].title)}</h1>
       </section>
       <div className="content-layout supporting-layout">
@@ -174,7 +150,6 @@ export default async function Content({ params }: { params: Promise<{ slug: stri
             </>
           ) : (
             <div className="content-pending">
-              <span className="badge">{tr("قيد الإعداد")}</span>
               <h2>{tr("المحتوى لم يُنشر بعد")}</h2>
               <p>{tr("سيظهر محتوى هذه الصفحة بعد مراجعته واعتماده. يمكنك العودة إلى الرئيسية أو التواصل مع الفريق.")}</p>
               <div className="empty-actions">
@@ -184,14 +159,10 @@ export default async function Content({ params }: { params: Promise<{ slug: stri
           )}
         </article>
         <aside className="content-rail">
-          <span className="section-symbol">
-            <Icon name="chat" />
-          </span>
           <h2>{tr("لديك سؤال أو احتياج؟")}</h2>
           <p>{tr("نراجع التفاصيل معك قبل الاتفاق.")}</p>
           <Link className="button" href="/contact/">
             <span>{tr("تواصل مع الفريق")}</span>
-            <Icon name="arrow" />
           </Link>
           <div className="rail-links">
             <Link href="/projects/">{tr("المشاريع")}</Link>

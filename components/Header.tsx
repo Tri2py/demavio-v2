@@ -5,14 +5,13 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Icon } from "./Icon";
 import { PreferenceControls } from "./Preferences";
 const links = [
-  ["/", "الرئيسية", "spark"],
-  ["/services/", "الخدمات", "code"],
-  ["/projects/", "المشاريع", "grid"],
-  ["/assistant/", "مساعد الموقع", "chat"],
-  ["/track/", "تتبّع الطلب", "document"],
+  ["/", "الرئيسية"],
+  ["/services/", "الخدمات"],
+  ["/projects/", "المشاريع"],
+  ["/assistant/", "مساعد الموقع"],
+  ["/track/", "تتبّع الطلب"],
 ];
 export function Header({ name }: { name: string }) {
   const tr = useTranslation();
@@ -73,8 +72,7 @@ export function Header({ name }: { name: string }) {
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
-          <Icon name="menu" />
-          <span>{open ? tr("إغلاق القائمة") : tr("القائمة")}</span>
+          {open ? tr("إغلاق") : tr("القائمة")}
         </button>
         <nav
           id="primary-navigation"
@@ -89,7 +87,7 @@ export function Header({ name }: { name: string }) {
           }}
         >
           <div className="nav-links">
-            {links.map(([url, label, icon]) => (
+            {links.map(([url, label]) => (
               <Link
                 key={url}
                 href={url}
@@ -100,7 +98,6 @@ export function Header({ name }: { name: string }) {
                     : undefined
                 }
               >
-                <Icon name={icon} />
                 <span>{tr(label)}</span>
               </Link>
             ))}
@@ -112,7 +109,6 @@ export function Header({ name }: { name: string }) {
             aria-current={path.startsWith("/contact") ? "page" : undefined}
           >
             {tr("تواصل مع الفريق")}
-            <Icon name="arrow" />
           </Link>
         </nav>
       </div>

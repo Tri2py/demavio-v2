@@ -1,9 +1,9 @@
+import { DisclosureLabel } from "@/components/DisclosureLabel";
 import { getPreferences, localizedTaxonomies } from "@/server/preferences";
 import { getTranslation } from "@/server/preferences";
 import Link from "next/link";
 import { search, projects, taxonomies, availability } from "@/server/catalog";
 import { ProjectCard } from "@/components/Projects";
-import { Icon } from "@/components/Icon";
 export async function generateMetadata() {
   const tr = await getTranslation();
   return { title: tr("المشاريع") };
@@ -48,7 +48,6 @@ export default async function Catalog({
         </div>
         <Link className="text-link" href="/assistant/">
           {tr("ساعدني في الاختيار")}
-          <Icon name="chat" />
         </Link>
       </section>
       <form className="catalog-search-bar" action="/projects/" method="get" role="search">
@@ -57,13 +56,12 @@ export default async function Catalog({
         )}
         <label className="visually-hidden" htmlFor="q">{tr("اسم المشروع أو المشكلة")}</label>
         <div className="search-box">
-          <Icon name="search" />
           <input
             id="q"
             name="q"
             type="search"
             defaultValue={params.get("q") || ""}
-            placeholder={tr("مثل: مبيعات، مخزون، مواعيد…")}
+            placeholder={tr("ابحث عن مشروع…")}
           />
           <button type="submit" className="button">{tr("ابحث")}</button>
         </div>
@@ -73,11 +71,11 @@ export default async function Catalog({
         open={activeFilters.some((k) => k !== "q")}
       >
         <summary>
-          <Icon name="filter" />
           <span>{tr("تصفية النتائج")}</span>
           {activeFilters.filter((k) => k !== "q").length > 0 && (
-            <span className="badge">{activeFilters.filter((k) => k !== "q").length}</span>
+            <span>({activeFilters.filter((k) => k !== "q").length})</span>
           )}
+          <DisclosureLabel />
         </summary>
       <form className="catalog-filters" action="/projects/" method="get">
         {params.get("q") && <input type="hidden" name="q" value={params.get("q")!} />}
@@ -122,8 +120,7 @@ export default async function Catalog({
           open={params.has("technology") || params.has("demo")}
         >
           <summary>
-            <Icon name="filter" />
-            {tr("خيارات إضافية")}
+            {tr("خيارات إضافية")} <DisclosureLabel />
           </summary>
           <div className="advanced-grid">
             <div className="field">
@@ -180,7 +177,7 @@ export default async function Catalog({
       </details>
       {activeFilters.length > 0 && <nav className="active-filters" aria-label={tr("الفلاتر المطبقة")}>
         {activeFilters.map(key => <Link key={key} href={withoutFilter(key)} aria-label={`${tr("إزالة الفلتر")}: ${tr(filterLabels[key])}`}>
-          <span>{tr(filterLabels[key])}: {tr(terms.find(t => t.slug === params.get(key))?.name || (key === "availability" ? availability[params.get(key)!] : key === "demo" ? "تجربة متاحة" : params.get(key)!))}</span><span aria-hidden="true">×</span>
+          <span>{tr(filterLabels[key])}: {tr(terms.find(t => t.slug === params.get(key))?.name || (key === "availability" ? availability[params.get(key)!] : key === "demo" ? "تجربة متاحة" : params.get(key)!))}</span><span className="filter-remove">{tr("إزالة")}</span>
         </Link>)}
       </nav>}
       <section className="section catalog-results" aria-labelledby="catalog-results-title">
@@ -195,7 +192,6 @@ export default async function Catalog({
           ))}
           {!page.count && (
             <div className="empty catalog-empty">
-              <span className="empty-symbol"><Icon name="grid" /></span>
               <h2>{tr(catalogEmpty ? "لا توجد مشاريع منشورة حاليًا" : "لم نعثر على مشروع بهذا الوصف")}</h2>
               <p>{tr(catalogEmpty ? "يمكنك وصف احتياجك لنراجع معك فكرة حل مخصص." : "جرّب كلمة أقصر مثل «مبيعات» أو «مواعيد»، أو اسأل مساعد الموقع عن طريقة البحث.")}</p>
               <div className="empty-actions"><Link className="button" href="/assistant/">

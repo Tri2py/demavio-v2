@@ -1,4 +1,4 @@
-import { Icon } from "./Icon";
+import { DisclosureLabel } from "./DisclosureLabel";
 
 const process = [
   ["فهم الاحتياج", "نبدأ بفهم المستخدمين وطريقة العمل ونراجع نطاق المشروع والمدة معك."],
@@ -9,12 +9,12 @@ const process = [
 ] as const;
 
 const work = [
-  ["store", "منصة تجارة إلكترونية", "متجر مع تكامل الدفع ومزامنة المخزون ولوحة إدارة."],
-  ["tasks", "تطبيق إدارة المهام", "تطبيق متعدد المنصات يدعم تعاون الفريق لحظيًا."],
-  ["plugs", "بوابة واجهات API", "بوابة لإدارة المصادقة وحدود الطلبات وتوجيهها."],
-  ["chart", "لوحة تحليلات", "مخططات وتقارير لحظية لمتابعة بيانات العمل."],
-  ["barcode", "نظام إدارة المخزون", "إدارة المستودعات والفروع مع قراءة الباركود والتقارير."],
-  ["chat", "تطبيق محادثة", "مراسلة ومشاركة وسائط ومكالمات جماعية."],
+  ["منصة تجارة إلكترونية", "متجر مع تكامل الدفع ومزامنة المخزون ولوحة إدارة."],
+  ["تطبيق إدارة المهام", "تطبيق متعدد المنصات يدعم تعاون الفريق لحظيًا."],
+  ["بوابة واجهات API", "بوابة لإدارة المصادقة وحدود الطلبات وتوجيهها."],
+  ["لوحة تحليلات", "مخططات وتقارير لحظية لمتابعة بيانات العمل."],
+  ["نظام إدارة المخزون", "إدارة المستودعات والفروع مع قراءة الباركود والتقارير."],
+  ["تطبيق محادثة", "مراسلة ومشاركة وسائط ومكالمات جماعية."],
 ] as const;
 
 export function EngineeringWork({ tr }: { tr: (key: string) => string }) {
@@ -22,7 +22,6 @@ export function EngineeringWork({ tr }: { tr: (key: string) => string }) {
     <>
       <div className="studio-method">
         <section id="about" aria-labelledby="team-title">
-          <Icon name="users" duotone />
           <h2 id="team-title">{tr("فريق ديمافيو")}</h2>
           <h3>{tr("فريق هندسي واحد من أول فكرة للإطلاق")}</h3>
           <p>{tr("بتحكي مباشرة مع المهندسين اللي بيصمّموا ويبرمجوا منتجك ويتابعوه بعد الإطلاق.")}</p>
@@ -36,6 +35,7 @@ export function EngineeringWork({ tr }: { tr: (key: string) => string }) {
                   <summary>
                     <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                     {tr(title)}
+                    <DisclosureLabel />
                   </summary>
                   <p>{tr(description)}</p>
                 </details>
@@ -47,13 +47,10 @@ export function EngineeringWork({ tr }: { tr: (key: string) => string }) {
       <section id="work" className="studio-work" aria-labelledby="work-title">
         <h2 id="work-title">{tr("من أعمالنا")}</h2>
         <div>
-          {work.map(([icon, name, description]) => (
+          {work.map(([name, description]) => (
             <article key={name}>
-              <Icon name={icon} duotone />
-              <div>
-                <h3>{tr(name)}</h3>
-                <p>{tr(description)}</p>
-              </div>
+              <h3>{tr(name)}</h3>
+              <p>{tr(description)}</p>
             </article>
           ))}
         </div>

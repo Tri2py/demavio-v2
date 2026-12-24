@@ -1,7 +1,6 @@
 import { getTranslation, localizedProjects } from "@/server/preferences";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Icon } from "@/components/Icon";
 import type { Row } from "@/server/db";
 import { ShareProject } from "@/components/ShareProject";
 import { audit } from "@/server/security";
@@ -51,13 +50,11 @@ export default async function Detail({
                 <Link key={demo.id} className="button" href={`/demos/${demo.id}/`}>
                   {tr("افتح المعاينة الحية")}
                   {livePreviews.length > 1 && ` · ${tr(demo.platform)}`}
-                  <Icon name="external" />
                 </Link>
               ))}
               {["ready", "customizable"].includes(p.availability) && (
                 <Link className={livePreviews.length ? "button secondary" : "button"} href={contact + "&kind=purchase"}>
                   {tr("استفسر عن المشروع")}
-                  <Icon name="arrow" />
                 </Link>
               )}
               <Link
@@ -92,10 +89,9 @@ export default async function Detail({
               .filter((f: Row) => f.implemented)
               .map((f: Row) => (
                 <li key={f.id}>
-                  <Icon name="check" />
                   <div>
                     <strong>{tr(f.name)}</strong>
-                    <p>{tr(f.description)}</p>
+                    {f.description && <p>{tr(f.description)}</p>}
                     {f.limitations && <p>{tr(f.limitations)}</p>}
                   </div>
                 </li>

@@ -338,7 +338,7 @@ export function AdminDashboard({
             <ul>
               {selected.history.map((h: Row) => (
                 <li key={h.id}>
-                  {tr(statusLabels[h.previous] || "جديد")} ←{" "}
+                  {tr(statusLabels[h.previous] || "جديد")} {tr("إلى")}{" "}
                   {tr(statusLabels[h.current])} — {tr(h.created_at)} —{" "}
                   {h.actor || tr("الزائر")}
                 </li>
