@@ -5,6 +5,7 @@ import { projects } from "@/server/catalog";
 import { one } from "@/server/db";
 import { hash } from "@/server/security";
 import { ContactForm } from "@/components/ContactForm";
+import { services } from "@/components/ServicesOverview";
 export async function generateMetadata() {
   const tr = await getTranslation();
   return { title: tr("تواصل مع الفريق") };
@@ -25,6 +26,9 @@ export default async function Contact({
           Date.now(),
         )
       : null;
+  const service = q.source === "services"
+    ? services.find(({ id }) => id === q.service)
+    : undefined;
   let handoff: Record<string, any> | null = null;
   if (q.source === "assistant" && row) {
     try {
@@ -36,7 +40,7 @@ export default async function Contact({
   return (
     <>
       <section className="page-intro">
-        <h1>{tr("لنراجع احتياجك معًا")}</h1>
+        <h1>{service ? `${tr("طلب خدمة")} — ${tr(service.title)}` : tr("لنراجع احتياجك معًا")}</h1>
         <p>
           {tr(
             "جهّز طلبك، راجعه، ثم أكد حفظه. الاتفاق والتفاصيل مع الفريق مباشرةً.",
@@ -50,7 +54,8 @@ export default async function Contact({
           availability: p.availability,
         }))}
         initial={{
-          kind: handoff?.kind || q.kind || "general",
+          kind: handoff?.kind || q.kind || (service?.id === "maintenance" ? "maintenance" : "general"),
+          serviceTitle: service?.title,
           source: handoff
             ? "assistant"
             : q.project

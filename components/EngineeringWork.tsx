@@ -1,3 +1,11 @@
+const process = [
+  ["فهم الاحتياج", "نبدأ بفهم المستخدمين وطريقة العمل ونراجع نطاق المشروع والمدة معك."],
+  ["تصميم النظام والواجهة", "نحدّد بنية النظام والبيانات ونراجع معك نموذجًا تفاعليًا قبل التطوير."],
+  ["تطوير على دفعات", "تطّلع على نسخ قابلة للتجربة أثناء التطوير حتى تراجع التقدّم وتعطي ملاحظاتك مبكرًا."],
+  ["الاختبار والمراجعة", "نراجع الكود ونختبر الوظائف والأداء والأمان قبل الإطلاق."],
+  ["الإطلاق والمتابعة", "ننشر المنتج ونرتّب معك المراقبة والدعم والصيانة بعد الإطلاق."],
+] as const;
+
 const work = [
   ["منصة تجارة إلكترونية", "متجر مع تكامل الدفع ومزامنة المخزون ولوحة إدارة."],
   ["تطبيق إدارة المهام", "تطبيق متعدد المنصات يدعم تعاون الفريق لحظيًا."],
@@ -9,20 +17,36 @@ const work = [
 
 export function EngineeringWork({ tr }: { tr: (key: string) => string }) {
   return (
-    <section id="about" className="services-about-band" aria-labelledby="team-title">
-      <div className="services-about-head">
-        <h2 id="team-title">{tr("فريق ديمافيو")}</h2>
-        <p>{tr("بتحكي مباشرة مع المهندسين اللي بيصمّموا ويبرمجوا منتجك ويتابعوه بعد الإطلاق.")}</p>
-      </div>
-      <h3>{tr("من أعمالنا")}</h3>
-      <div className="services-about-grid">
-        {work.map(([name, description]) => (
-          <article className="services-about-card" key={name}>
-            <h4>{tr(name)}</h4>
-            <p>{tr(description)}</p>
-          </article>
-        ))}
-      </div>
-    </section>
+    <>
+      <section id="about" className="services-about-band" aria-labelledby="team-title">
+        <div className="services-about-head">
+          <h2 id="team-title">{tr("فريق ديمافيو")}</h2>
+          <h3>{tr("فريق هندسي واحد من أول فكرة للإطلاق")}</h3>
+          <p>{tr("بتحكي مباشرة مع المهندسين اللي بيصمّموا ويبرمجوا منتجك ويتابعوه بعد الإطلاق.")}</p>
+        </div>
+      </section>
+      <section id="process" className="services-about-band" aria-labelledby="process-title">
+        <h2 id="process-title">{tr("طريقة الشغل")}</h2>
+        <ol className="services-checklist">
+          {process.map(([title, description]) => (
+            <li key={title}>
+              <h3>{tr(title)}</h3>
+              <p>{tr(description)}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section id="work" className="services-about-band" aria-labelledby="work-title">
+        <h2 id="work-title">{tr("من أعمالنا")}</h2>
+        <div className="services-about-grid">
+          {work.map(([name, description]) => (
+            <article className="services-about-card" key={name}>
+              <h3>{tr(name)}</h3>
+              <p>{tr(description)}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }

@@ -1,7 +1,6 @@
 import { localizedProjects, localizedTaxonomies } from "@/server/preferences";
 import { getTranslation } from "@/server/preferences";
 import Link from "next/link";
-import Image from "next/image";
 import { all } from "@/server/db";
 import { Icon } from "@/components/Icon";
 import { ProjectCard } from "@/components/Projects";
@@ -22,49 +21,8 @@ export default async function Home() {
 
   return (
     <>
-      <section id="home" className="creative-hero" aria-labelledby="hero-title">
-        <div className="creative-hero-bg" aria-hidden="true" />
-        <div className="creative-hero-inner">
-          <div className="creative-crest">
-            <Image
-              src="/static/demavio-brand-mark.png"
-              alt=""
-              width={220}
-              height={220}
-              sizes="(max-width: 700px) 136px, 176px"
-              loading="eager"
-              fetchPriority="high"
-            />
-          </div>
-
-          <h1 id="hero-title">
-            {tr("نصمّم ونبني ونشغّل منتجاتك الرقمية")}
-          </h1>
-
-          <p className="creative-hero-lead">
-            {tr("فريق هندسي واحد لتطبيقات الويب والموبايل، والأنظمة الخلفية، وتخصيص الأنظمة الجاهزة.")}
-          </p>
-
-          <div className="creative-hero-actions">
-            <Link
-              className="button lp-btn-primary"
-              href="#services"
-            >
-              <span>{tr("استكشف خدماتنا")}</span>
-              <Icon name="arrow" />
-            </Link>
-            <Link
-              className="button secondary lp-btn-secondary"
-              href="/projects/"
-            >
-              <Icon name="grid" />
-              <span>{tr("المشاريع")}</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <ServicesOverview tr={tr} />
+      <ServicesOverview tr={tr} home />
+      <EngineeringWork tr={tr} />
 
       <section className="creative-stage-section" aria-label={tr("حلول Demavio")}>
         <HomeHeroInteractive />
@@ -167,7 +125,6 @@ export default async function Home() {
         </div>
       </section>
 
-      <EngineeringWork tr={tr} />
       <HomeSections />
 
       {testimonials.length > 0 && (

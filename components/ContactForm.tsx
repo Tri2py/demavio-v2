@@ -11,6 +11,7 @@ type Draft = {
   source: string;
   project_ids: number[];
   summary: string;
+  serviceTitle?: string;
   conversation_id?: string;
   conversation_token: string;
   business?: string;
@@ -26,6 +27,9 @@ export function ContactForm({
   initial: Draft;
 }) {
   const tr = useTranslation();
+  const serviceIntro = initial.serviceTitle
+    ? `${tr("طلب خدمة")} — ${tr(initial.serviceTitle)}\n\n`
+    : "";
   const hasOffers = projects.some(p => ["ready", "customizable"].includes(p.availability));
   const initialKind = ["general", "purchase", "customization", "new_solution", "maintenance"].includes(initial.kind)
     ? (!hasOffers && ["purchase", "customization"].includes(initial.kind) ? "new_solution" : initial.kind)
@@ -71,6 +75,7 @@ export function ContactForm({
     setConsent(false);
     setReview({
       ...data,
+      summary: serviceIntro + data.summary,
       kind,
       source: initial.source,
       project_ids: selectedProjects,
@@ -314,7 +319,7 @@ export function ContactForm({
                   name="summary"
                   required
                   minLength={5}
-                  maxLength={16000}
+                  maxLength={16000 - serviceIntro.length}
                   defaultValue={values.summary || ""}
                 />
               </label>

@@ -54,65 +54,6 @@ export function HomeSections() {
         </div>
       </section>
 
-      <section id="process" className="lp-section lp-journey" aria-labelledby="journey-title">
-        <div className="lp-section-head">
-          <div>
-            <span className="lp-section-badge">
-              <Icon name="layers" />
-              <span>{tr("آلية العمل")}</span>
-            </span>
-            <h2 id="journey-title">{tr("من الاستكشاف إلى اتفاق واضح")}</h2>
-            <p>{tr("القرار لك، والتفاصيل نراجعها معك.")}</p>
-          </div>
-        </div>
-
-        <div className="lp-journey-grid">
-          <article className="lp-journey-card">
-            <div className="lp-journey-top">
-              <span className="lp-journey-num">{tr("٠١")}</span>
-              <span className="lp-journey-icon">
-                <Icon name="search" />
-              </span>
-            </div>
-            <h3>{tr("اكتشف وجرّب")}</h3>
-            <p>
-              {tr(
-                "راجع المميزات المنفذة والقيود، وافتح التجربة المتاحة لتفهم كيف يمكن للمشروع أن يخدمك.",
-              )}
-            </p>
-          </article>
-
-          <article className="lp-journey-card">
-            <div className="lp-journey-top">
-              <span className="lp-journey-num">{tr("٠٢")}</span>
-              <span className="lp-journey-icon">
-                <Icon name="document" />
-              </span>
-            </div>
-            <h3>{tr("جهّز طلبك")}</h3>
-            <p>
-              {tr(
-                "اختر المشروع أو التخصيص الذي تحتاجه. تراجع بياناتك وملخص احتياجك قبل تأكيد حفظ الطلب.",
-              )}
-            </p>
-          </article>
-
-          <article className="lp-journey-card">
-            <div className="lp-journey-top">
-              <span className="lp-journey-num">{tr("٠٣")}</span>
-              <span className="lp-journey-icon">
-                <Icon name="users" />
-              </span>
-            </div>
-            <h3>{tr("اتفق مع الفريق")}</h3>
-            <p>
-              {tr(
-                "نتواصل معك لمراجعة نطاق العمل والسعر وحقوق الاستخدام وموعد التسليم. الاتفاق يتم مباشرة مع الفريق.",
-              )}
-            </p>
-          </article>
-        </div>
-      </section>
     </>
   );
 }
