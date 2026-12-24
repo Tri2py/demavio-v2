@@ -6,9 +6,13 @@ import { Icon } from "./Icon";
 import type { Row } from "@/server/db";
 import { useEffect, useState } from "react";
 function themeImageSrc(src: string, theme: "light" | "dark") {
-  return theme === "light" && /^\/media\/uploads\/preview-[^/]+\.jpg$/.test(src)
-    ? src.replace(/\.jpg$/, "-light.jpg")
+  // Only the six bundled demos have pre-sized card images. Uploaded media keeps its original URL.
+  const path = /^\/media\/uploads\/preview-(clinic-booking|kitchen-orders|membership-hub|pos-fast|repair-desk|warehouse-sync)\.jpg$/.test(src)
+    ? src.replace("/media/uploads/", "/static/project-cards/")
     : src;
+  return theme === "light" && /^\/media\/uploads\/preview-[^/]+\.jpg$/.test(src)
+    ? path.replace(/\.jpg$/, "-light.jpg")
+    : path;
 }
 
 function useProjectImageSource(src: string) {
@@ -41,7 +45,7 @@ function useProjectImageSource(src: string) {
 
 export function ProjectVisual({ project: p }: { project: Row }) {
   const tr = useTranslation();
-  const [failed, setFailed] = useState("");
+  const [failed, setFailed] = useState<string[]>([]);
   const cover = p.media.find(
     (m: Row) => m.kind === "image" && (m.image || m.url),
   );
@@ -50,17 +54,20 @@ export function ProjectVisual({ project: p }: { project: Row }) {
       ? "/media/" + cover.image
       : cover.url
     : "";
-  const source = useProjectImageSource(baseSource);
+  const thumbnail = useProjectImageSource(baseSource);
+  const source = failed.includes(thumbnail)
+    ? thumbnail.replace("/static/project-cards/", "/media/uploads/")
+    : thumbnail;
   return (
     <div
       className={`story-visual story-${p.business_area.slug}${p.offline_capable ? " story-offline" : ""}`}
     >
-      {cover && source !== failed ? (
+      {cover && !failed.includes(source) ? (
         <img
           className="story-cover"
           src={source}
           alt={tr(cover.alt)}
-          onError={() => setFailed(source)}
+          onError={() => setFailed(previous => [...previous, source])}
           width="680"
           height="480"
           loading="lazy"
