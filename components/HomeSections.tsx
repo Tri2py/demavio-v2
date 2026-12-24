@@ -54,7 +54,7 @@ export function HomeSections() {
         </div>
       </section>
 
-      <section className="lp-section lp-journey" aria-labelledby="journey-title">
+      <section id="process" className="lp-section lp-journey" aria-labelledby="journey-title">
         <div className="lp-section-head">
           <div>
             <span className="lp-section-badge">

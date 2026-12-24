@@ -7,6 +7,8 @@ import { Icon } from "@/components/Icon";
 import { ProjectCard } from "@/components/Projects";
 import { HomeSections } from "@/components/HomeSections";
 import { HomeHeroInteractive } from "@/components/HomeHeroInteractive";
+import { ServicesOverview } from "@/components/ServicesOverview";
+import { EngineeringWork } from "@/components/EngineeringWork";
 
 export default async function Home() {
   const [tr, catalog, terms, testimonials] = await Promise.all([
@@ -20,7 +22,7 @@ export default async function Home() {
 
   return (
     <>
-      <section className="creative-hero" aria-labelledby="hero-title">
+      <section id="home" className="creative-hero" aria-labelledby="hero-title">
         <div className="creative-hero-bg" aria-hidden="true" />
         <div className="creative-hero-inner">
           <div className="creative-crest">
@@ -36,32 +38,33 @@ export default async function Home() {
           </div>
 
           <h1 id="hero-title">
-            {tr("أنظمة جاهزة ومخصّصة")}{" "}
-            <span className="hero-accent">{tr("لإدارة عملك بوضوح.")}</span>
+            {tr("نصمّم ونبني ونشغّل منتجاتك الرقمية")}
           </h1>
 
           <p className="creative-hero-lead">
-            {tr("جرّب حلولنا الجاهزة أو اطلب نظامًا على مقاس فريقك.")}
+            {tr("فريق هندسي واحد لتطبيقات الويب والموبايل، والأنظمة الخلفية، وتخصيص الأنظمة الجاهزة.")}
           </p>
 
           <div className="creative-hero-actions">
             <Link
               className="button lp-btn-primary"
-              href={items.length ? "/projects/" : "/assistant/"}
+              href="#services"
             >
-              <span>{tr(items.length ? "جرّب المشاريع الجاهزة" : "اسأل مساعد الموقع")}</span>
-              <Icon name={items.length ? "arrow" : "chat"} />
+              <span>{tr("استكشف خدماتنا")}</span>
+              <Icon name="arrow" />
             </Link>
             <Link
               className="button secondary lp-btn-secondary"
-              href={items.length ? "/assistant/" : "/projects/"}
+              href="/projects/"
             >
-              <Icon name={items.length ? "chat" : "grid"} />
-              <span>{tr(items.length ? "اسأل مساعد الموقع" : "جرّب المشاريع الجاهزة")}</span>
+              <Icon name="grid" />
+              <span>{tr("المشاريع")}</span>
             </Link>
           </div>
         </div>
       </section>
+
+      <ServicesOverview tr={tr} />
 
       <section className="creative-stage-section" aria-label={tr("حلول Demavio")}>
         <HomeHeroInteractive />
@@ -111,7 +114,7 @@ export default async function Home() {
         )}
       </section>
 
-      <section className="lp-section lp-projects" aria-labelledby="home-projects-title">
+      <section id="projects" className="lp-section lp-projects" aria-labelledby="home-projects-title">
         <div className="lp-section-head">
           <div>
             <span className="lp-section-badge">
@@ -164,6 +167,7 @@ export default async function Home() {
         </div>
       </section>
 
+      <EngineeringWork tr={tr} />
       <HomeSections />
 
       {testimonials.length > 0 && (

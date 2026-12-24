@@ -42,7 +42,7 @@ export function Footer({ name }: { name: string }) {
               <Link href="/demo-terms/">{tr("شروط التجربة")}</Link>
             </nav>
           </div>
-          <div className="site-footer-connect">
+          <div id="contact" className="site-footer-connect">
             <span className="footer-chat-icon">
               <Icon name="chat" />
             </span>
@@ -52,6 +52,11 @@ export function Footer({ name }: { name: string }) {
               {tr("تواصل مع الفريق")}
               <Icon name="arrow" />
             </Link>
+            <nav aria-label="Demavio social media">
+              <a href="https://instagram.com/demavio">Instagram</a>{" · "}
+              <a href="https://facebook.com/demavio">Facebook</a>{" · "}
+              <a href="https://linkedin.com/company/demavio">LinkedIn</a>
+            </nav>
           </div>
         </div>
         <div className="site-footer-legal">

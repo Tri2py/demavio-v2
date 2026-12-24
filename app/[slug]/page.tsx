@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { one } from "@/server/db";
 import { Icon } from "@/components/Icon";
+import { ServicesOverview } from "@/components/ServicesOverview";
 
 const pages: Record<string, { title: string; icon: string; eyebrow: string }> = {
   services: { title: "الخدمات وعن المنصة", icon: "code", eyebrow: "استوديو الحلول الرقمية" },
@@ -11,30 +12,6 @@ const pages: Record<string, { title: string; icon: string; eyebrow: string }> = 
   privacy: { title: "الخصوصية", icon: "shield", eyebrow: "البيانات والحفظ" },
   "demo-terms": { title: "شروط التجربة", icon: "document", eyebrow: "بيئة المعاينة" },
 };
-
-const SERVICE_PILLARS = [
-  {
-    icon: "grid",
-    title: "تخصيص الأنظمة الجاهزة",
-    body: "نضبط الأنظمة المنشورة على طبيعة نشاطك: الشاشات، التقارير، الصلاحيات، وتدفق الفواتير والمواعيد.",
-    href: "/projects/",
-    cta: "تصفح الأنظمة",
-  },
-  {
-    icon: "code",
-    title: "تطوير حل مخصص من الصفر",
-    body: "نصمم ونبرمج نظامًا عمليًا يعكس أسلوب شغلك اليومي دون تعقيد زائد أو اشتراكات مكررة.",
-    href: "/contact/?kind=new_solution",
-    cta: "تواصل مع الفريق",
-  },
-  {
-    icon: "shield",
-    title: "تشغيل، تدريب، وصيانة مستمرة",
-    body: "نجهّز الحل للعمل على الويب أو الهاتف أو دون اتصال، مع متابعة وتحديثات يتفق عليها الفريق معك.",
-    href: "/contact/?source=services",
-    cta: "ناقش نطاق العمل",
-  },
-] as const;
 
 const ABOUT_PILLARS = [
   {
@@ -93,31 +70,9 @@ export default async function Content({ params }: { params: Promise<{ slug: stri
           </p>
         </section>
 
-        <section className="services-pillars" aria-labelledby="services-grid-title">
-          <div className="services-subhead">
-            <h2 id="services-grid-title">{tr("ما الذي نقدّمه لك؟")}</h2>
-            <p>{tr("نطاق كل خدمة وسعرها وموعد تسليمها يتحدد بوضوح بعد مراجعة احتياجك مع الفريق.")}</p>
-          </div>
-          <div className="services-grid">
-            {SERVICE_PILLARS.map((item) => (
-              <article className="service-card" key={item.title}>
-                <div className="service-card-top">
-                  <span className="service-icon">
-                    <Icon name={item.icon} />
-                  </span>
-                </div>
-                <h3>{tr(item.title)}</h3>
-                <p>{tr(item.body)}</p>
-                <Link className="service-card-link" href={item.href}>
-                  <span>{tr(item.cta)}</span>
-                  <Icon name="arrow" />
-                </Link>
-              </article>
-            ))}
-          </div>
-        </section>
+        <ServicesOverview tr={tr} />
 
-        <section className="services-about-band" aria-labelledby="about-merged-title">
+        <section id="about" className="services-about-band" aria-labelledby="about-merged-title">
           <div className="services-about-head">
             <span className="lp-section-badge">
               <Icon name="info" />
@@ -141,7 +96,7 @@ export default async function Content({ params }: { params: Promise<{ slug: stri
           </div>
         </section>
 
-        <div className="content-layout supporting-layout services-merged-bottom">
+        <div id="process" className="content-layout supporting-layout services-merged-bottom">
           <article className="reading-panel prose">
             {visible || aboutVisible ? (
               <div className="merged-editorial">

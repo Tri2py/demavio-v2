@@ -28,6 +28,21 @@ export function proxy(request: NextRequest) {
     });
   }
 
+  const localeEntry = /^\/(en|ar)\/?$/.exec(pathname);
+  if (localeEntry && ["GET", "HEAD"].includes(request.method)) {
+    const destination = request.nextUrl.clone();
+    destination.pathname = "/";
+    const response = NextResponse.redirect(destination);
+    response.cookies.set("demavio_locale", localeEntry[1], {
+      path: "/",
+      maxAge: 31536000,
+      sameSite: "lax",
+      secure: request.nextUrl.protocol === "https:",
+    });
+    response.headers.set("Cache-Control", "no-store");
+    return response;
+  }
+
   return NextResponse.next();
 }
 

@@ -9,9 +9,9 @@ import { Icon } from "./Icon";
 import { PreferenceControls } from "./Preferences";
 const links = [
   ["/", "الرئيسية", "spark"],
+  ["/services/", "الخدمات", "code"],
   ["/projects/", "المشاريع", "grid"],
   ["/assistant/", "مساعد الموقع", "chat"],
-  ["/services/", "الخدمات", "code"],
 ];
 export function Header({ name }: { name: string }) {
   const tr = useTranslation();

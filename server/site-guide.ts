@@ -6,8 +6,8 @@ import type { Locale } from "./translations";
 
 const topics = {
   services: {
-    ar: "تقدّم ديمافيو تخصيص الأنظمة الجاهزة، وتطوير أنظمة حسب الطلب، والمساعدة في التشغيل والتدريب والصيانة. تجد التفاصيل في صفحة الخدمات.",
-    en: "Demavio customizes existing systems, develops custom software, and helps with setup, training, and maintenance. See Services for details.",
+    ar: "نطوّر تطبيقات الويب والموبايل والأنظمة الخلفية وواجهات API. نقدّم أيضًا تصميم المنتجات، والبنية السحابية، ومراجعة الكود، وتخصيص الأنظمة الجاهزة، والتشغيل والتدريب والصيانة. تجد التفاصيل في صفحة الخدمات.",
+    en: "We build web and mobile applications, backend systems and APIs. We also offer product design, cloud and DevOps, code audits, system customization, setup, training and maintenance. See Services for details.",
     href: "/services/", label: ["الخدمات", "Services"],
   },
   projects: {
