@@ -1,11 +1,10 @@
-import { localizedProjects, localizedTaxonomies } from "@/server/preferences";
-import { getTranslation } from "@/server/preferences";
+import { getPreferences, getTranslation } from "@/server/preferences";
+import { projectChoices } from "@/server/catalog";
 import { cookies } from "next/headers";
-import { projects } from "@/server/catalog";
 import { one } from "@/server/db";
 import { hash } from "@/server/security";
 import { ContactForm } from "@/components/ContactForm";
-import { services } from "@/components/ServicesOverview";
+import { services } from "@/components/services";
 export async function generateMetadata() {
   const tr = await getTranslation();
   return { title: tr("تواصل مع الفريق") };
@@ -48,11 +47,7 @@ export default async function Contact({
         </p>
       </section>
       <ContactForm
-        projects={(await localizedProjects()).map((p) => ({
-          id: p.id,
-          name: p.name,
-          availability: p.availability,
-        }))}
+        projects={await projectChoices((await getPreferences()).locale)}
         initial={{
           kind: handoff?.kind || q.kind || (service?.id === "maintenance" ? "maintenance" : "general"),
           serviceTitle: service?.title,

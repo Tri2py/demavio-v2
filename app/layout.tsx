@@ -23,6 +23,7 @@ import "./migration.css";
 import "../assets/refinement.css";
 import "../assets/interface.css";
 import "../assets/redesign.css";
+import "../assets/studio-ui.css";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const viewport: Viewport = {

@@ -32,6 +32,7 @@ export function TrackEnquiry({ reference = "" }: { reference?: string }) {
       <section className="form-panel" aria-busy={busy}>
         <h2>{tr("ابحث عن طلبك")}</h2>
         <form
+          onChange={() => { setResult(null); setError(""); }}
           onSubmit={async (e) => {
             e.preventDefault();
             if (busy) return;
@@ -52,6 +53,7 @@ export function TrackEnquiry({ reference = "" }: { reference?: string }) {
             {tr("مرجع الطلب")}
             <input
               name="reference"
+              readOnly={busy}
               defaultValue={reference}
               required
               maxLength={30}
@@ -66,6 +68,7 @@ export function TrackEnquiry({ reference = "" }: { reference?: string }) {
             {tr("البريد أو الهاتف المستخدم في الطلب")}
             <input
               name="contact"
+              readOnly={busy}
               required
               minLength={3}
               maxLength={254}

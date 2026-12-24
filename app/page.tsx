@@ -1,5 +1,5 @@
-import { localizedProjects, localizedTaxonomies } from "@/server/preferences";
-import { getTranslation } from "@/server/preferences";
+import { getPreferences, getTranslation } from "@/server/preferences";
+import { featuredCards } from "@/server/catalog";
 import Link from "next/link";
 import { all } from "@/server/db";
 import { Icon } from "@/components/Icon";
@@ -10,104 +10,40 @@ import { ServicesOverview } from "@/components/ServicesOverview";
 import { EngineeringWork } from "@/components/EngineeringWork";
 
 export default async function Home() {
-  const [tr, catalog, terms, testimonials] = await Promise.all([
+  const [tr, items, testimonials] = await Promise.all([
     getTranslation(),
-    localizedProjects(),
-    localizedTaxonomies(),
+    getPreferences().then(({ locale }) => featuredCards(locale)),
     all("SELECT attribution,text FROM platform_app_testimonial WHERE approved=1"),
   ]);
-  const items = catalog.slice(0, 3);
-  const categories = terms.filter((t) => t.kind === "business");
 
   return (
     <>
-      <ServicesOverview tr={tr} home />
+      <ServicesOverview home />
       <EngineeringWork tr={tr} />
 
-      <section className="creative-stage-section" aria-label={tr("حلول Demavio")}>
-        <HomeHeroInteractive />
-      </section>
-
-      <section className="creative-command" aria-label={tr("استكشف")}>
-        <form className="lp-search-bar" action="/projects/" method="get" role="search">
+      <section id="projects" className="studio-projects" aria-labelledby="home-projects-title">
+        <div className="studio-row">
+          <h2 id="home-projects-title">{tr("مشاريع مختارة")}</h2>
+          <Link className="studio-link" href="/projects/">
+            {tr("كل المشاريع")} <Icon name="arrow" />
+          </Link>
+        </div>
+        <form className="studio-search" action="/projects/" method="get" role="search">
           <label className="visually-hidden" htmlFor="home-search">
             {tr("ما الذي تريد تنظيمه في عملك؟")}
           </label>
-          <div className="lp-search-input-wrap">
-            <Icon name="search" />
-            <input
-              id="home-search"
-              name="q"
-              type="search"
-              placeholder={tr("ما الذي تريد تنظيمه؟ (مبيعات، مخزون، مواعيد…)")}
-            />
-          </div>
-          <button type="submit" className="button">
-            <span>{tr("ابحث")}</span>
-            <Icon name="arrow" />
-          </button>
+          <Icon name="search" />
+          <input
+            id="home-search"
+            name="q"
+            type="search"
+            placeholder={tr("مثل: مبيعات، مخزون، مواعيد…")}
+          />
+          <button type="submit" className="button">{tr("ابحث")}</button>
         </form>
-
-        {items.length > 0 && (
-          <div className="lp-categories">
-            <span className="lp-cat-label">
-              <Icon name="filter" />
-              <span>{tr("ابدأ من عالمك:")}</span>
-            </span>
-            <div className="lp-cat-pills">
-              {categories.map((c) => (
-                <Link key={c.id} className="lp-cat-pill" href={`/projects/?business=${c.slug}`}>
-                  <Icon name={c.slug === "retail" ? "store" : "calendar"} />
-                  <span>{tr(c.name)}</span>
-                  <Icon name="arrow" />
-                </Link>
-              ))}
-              <Link className="lp-cat-pill lp-cat-pill-accent" href="/assistant/">
-                <Icon name="chat" />
-                <span>{tr("لدي احتياج مختلف")}</span>
-                <Icon name="arrow" />
-              </Link>
-            </div>
-          </div>
-        )}
-      </section>
-
-      <section id="projects" className="lp-section lp-projects" aria-labelledby="home-projects-title">
-        <div className="lp-section-head">
-          <div>
-            <span className="lp-section-badge">
-              <Icon name="grid" />
-              <span>{tr("المشاريع")}</span>
-            </span>
-            <h2 id="home-projects-title">{tr("حلول تبدأ منها.")}</h2>
-            <p>{tr("استكشف المميزات، جرّب المتاح، واختر ما يناسب طريقة عملك.")}</p>
-          </div>
-          <Link className="lp-all-link" href="/projects/">
-            <span>{tr("كل المشاريع")}</span>
-            <Icon name="arrow" />
-          </Link>
-        </div>
-
-        <div className="creative-bento-grid">
+        <div className="project-grid">
           {items.length ? (
-            <>
-              {items.map((p) => (
-                <ProjectCard key={p.id} project={p} />
-              ))}
-              <Link className="creative-bento-cta" href="/assistant/">
-                <span className="creative-bento-icon">
-                  <Icon name="spark" />
-                </span>
-                <div>
-                  <h3>{tr("عندك سؤال عن خدماتنا؟")}</h3>
-                  <p>{tr("اسأل عن خدمات ديمافيو أو عن طريقة استخدام الموقع.")}</p>
-                </div>
-                <span className="creative-bento-go">
-                  <span>{tr("اسأل مساعد الموقع")}</span>
-                  <Icon name="arrow" />
-                </span>
-              </Link>
-            </>
+            items.map((p) => <ProjectCard key={p.id} project={p} />)
           ) : (
             <div className="home-catalog-empty">
               <span className="section-symbol">
@@ -123,6 +59,7 @@ export default async function Home() {
             </div>
           )}
         </div>
+        <HomeHeroInteractive />
       </section>
 
       <HomeSections />

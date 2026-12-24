@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useTranslation } from "@/components/Preferences";
 import { Icon } from "./Icon";
 
@@ -44,16 +43,6 @@ export function HomeHeroInteractive() {
   return (
     <div className="creative-stage" aria-label={tr("حلول Demavio")}>
       <div className="creative-stage-bar">
-        <div className="creative-brand-chip">
-          <Image
-            src="/static/demavio-brand-mark.png"
-            alt=""
-            width={28}
-            height={28}
-            loading="eager"
-          />
-          <span>Demavio Studio</span>
-        </div>
         <div className="creative-tabs" role="tablist" aria-label={tr("استكشف")}>
           {SCENARIOS.map((s, idx) => (
             <button
@@ -95,13 +84,13 @@ export function HomeHeroInteractive() {
         className="creative-stage-body"
         role="tabpanel"
         aria-labelledby={`stage-tab-${current.id}`}
-        key={current.id}
+        tabIndex={0}
       >
         <div className="creative-stage-icon">
           <Icon name={current.icon} />
         </div>
         <div className="creative-stage-content">
-          <h2>{tr(current.title)}</h2>
+          <h3>{tr(current.title)}</h3>
           <p>{tr(current.summary)}</p>
         </div>
         <Link className="button creative-stage-cta" href={current.href}>

@@ -116,7 +116,7 @@ before(async () => {
 after(async () => {
   await pg.close();
 });
-import { projects, search, taxonomies } from "../server/catalog";
+import { featuredCards, projectChoices, projects, search, taxonomies } from "../server/catalog";
 import { saveEnquiry, updateEnquiry, enquiryDetail } from "../server/enquiries";
 import {
   passwordHash,
@@ -384,6 +384,20 @@ test("catalog reads imported records and filters real taxonomy slugs", async () 
     (await search(new URLSearchParams("q=unmatched-query-771"))).count,
     0,
   );
+});
+test("home and enquiry listings match published catalogue order and media", async () => {
+  const catalogue = await projects();
+  const cards = await featuredCards("ar");
+  const choices = await projectChoices("ar");
+  assert.deepEqual(choices, catalogue.map(({ id, name, availability }) => ({ id, name, availability })));
+  assert.deepEqual(cards.map(p => p.id), catalogue.slice(0, 3).map(p => p.id));
+  cards.forEach((card, index) => {
+    const full = catalogue[index];
+    assert.equal(card.business_area.slug, full.business_area.slug);
+    assert.deepEqual(card.media.map((m: Row) => m.id), full.media.map((m: Row) => m.id));
+    assert.deepEqual(card.features.map((f: Row) => f.id), full.features.map((f: Row) => f.id));
+    assert.ok(!("downloads" in card) && !("demos" in card));
+  });
 });
 test("production discovery excludes development fixtures", async () => {
   process.env.DEMAVIO_SHOW_FIXTURES = "false";

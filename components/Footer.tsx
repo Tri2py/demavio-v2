@@ -52,10 +52,10 @@ export function Footer({ name }: { name: string }) {
               {tr("تواصل مع الفريق")}
               <Icon name="arrow" />
             </Link>
-            <nav aria-label="Demavio social media">
-              <a href="https://instagram.com/demavio">Instagram</a>{" · "}
-              <a href="https://facebook.com/demavio">Facebook</a>{" · "}
-              <a href="https://linkedin.com/company/demavio">LinkedIn</a>
+            <nav className="studio-social" aria-label={tr("تابعنا")}>
+              <a href="https://instagram.com/demavio" aria-label="Instagram"><Icon name="instagram" /></a>
+              <a href="https://facebook.com/demavio" aria-label="Facebook"><Icon name="facebook" /></a>
+              <a href="https://linkedin.com/company/demavio" aria-label="LinkedIn"><Icon name="linkedin" /></a>
             </nav>
           </div>
         </div>

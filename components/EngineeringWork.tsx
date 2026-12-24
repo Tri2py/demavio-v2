@@ -1,3 +1,5 @@
+import { Icon } from "./Icon";
+
 const process = [
   ["فهم الاحتياج", "نبدأ بفهم المستخدمين وطريقة العمل ونراجع نطاق المشروع والمدة معك."],
   ["تصميم النظام والواجهة", "نحدّد بنية النظام والبيانات ونراجع معك نموذجًا تفاعليًا قبل التطوير."],
@@ -7,42 +9,51 @@ const process = [
 ] as const;
 
 const work = [
-  ["منصة تجارة إلكترونية", "متجر مع تكامل الدفع ومزامنة المخزون ولوحة إدارة."],
-  ["تطبيق إدارة المهام", "تطبيق متعدد المنصات يدعم تعاون الفريق لحظيًا."],
-  ["بوابة واجهات API", "بوابة لإدارة المصادقة وحدود الطلبات وتوجيهها."],
-  ["لوحة تحليلات", "مخططات وتقارير لحظية لمتابعة بيانات العمل."],
-  ["نظام إدارة المخزون", "إدارة المستودعات والفروع مع قراءة الباركود والتقارير."],
-  ["تطبيق محادثة", "مراسلة ومشاركة وسائط ومكالمات جماعية."],
+  ["store", "منصة تجارة إلكترونية", "متجر مع تكامل الدفع ومزامنة المخزون ولوحة إدارة."],
+  ["tasks", "تطبيق إدارة المهام", "تطبيق متعدد المنصات يدعم تعاون الفريق لحظيًا."],
+  ["plugs", "بوابة واجهات API", "بوابة لإدارة المصادقة وحدود الطلبات وتوجيهها."],
+  ["chart", "لوحة تحليلات", "مخططات وتقارير لحظية لمتابعة بيانات العمل."],
+  ["barcode", "نظام إدارة المخزون", "إدارة المستودعات والفروع مع قراءة الباركود والتقارير."],
+  ["chat", "تطبيق محادثة", "مراسلة ومشاركة وسائط ومكالمات جماعية."],
 ] as const;
 
 export function EngineeringWork({ tr }: { tr: (key: string) => string }) {
   return (
     <>
-      <section id="about" className="services-about-band" aria-labelledby="team-title">
-        <div className="services-about-head">
+      <div className="studio-method">
+        <section id="about" aria-labelledby="team-title">
+          <Icon name="users" duotone />
           <h2 id="team-title">{tr("فريق ديمافيو")}</h2>
           <h3>{tr("فريق هندسي واحد من أول فكرة للإطلاق")}</h3>
           <p>{tr("بتحكي مباشرة مع المهندسين اللي بيصمّموا ويبرمجوا منتجك ويتابعوه بعد الإطلاق.")}</p>
-        </div>
-      </section>
-      <section id="process" className="services-about-band" aria-labelledby="process-title">
-        <h2 id="process-title">{tr("طريقة الشغل")}</h2>
-        <ol className="services-checklist">
-          {process.map(([title, description]) => (
-            <li key={title}>
-              <h3>{tr(title)}</h3>
-              <p>{tr(description)}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-      <section id="work" className="services-about-band" aria-labelledby="work-title">
+        </section>
+        <section id="process" aria-labelledby="process-title">
+          <h2 id="process-title">{tr("طريقة الشغل")}</h2>
+          <ol>
+            {process.map(([title, description], index) => (
+              <li key={title}>
+                <details open={index === 0}>
+                  <summary>
+                    <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                    {tr(title)}
+                  </summary>
+                  <p>{tr(description)}</p>
+                </details>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+      <section id="work" className="studio-work" aria-labelledby="work-title">
         <h2 id="work-title">{tr("من أعمالنا")}</h2>
-        <div className="services-about-grid">
-          {work.map(([name, description]) => (
-            <article className="services-about-card" key={name}>
-              <h3>{tr(name)}</h3>
-              <p>{tr(description)}</p>
+        <div>
+          {work.map(([icon, name, description]) => (
+            <article key={name}>
+              <Icon name={icon} duotone />
+              <div>
+                <h3>{tr(name)}</h3>
+                <p>{tr(description)}</p>
+              </div>
             </article>
           ))}
         </div>

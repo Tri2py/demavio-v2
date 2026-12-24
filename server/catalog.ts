@@ -45,64 +45,98 @@ export function demoUsable(demo: Row, site: Row) {
     return false;
   }
 }
-export async function projectRecord(
-  p: Row,
-  includePrivate = false,
-): Promise<Row> {
-  const terms = async (kind: string) =>
-    await all(
-      `SELECT t.id,t.name,t.slug,t.translations FROM platform_app_taxonomy t JOIN platform_app_project_${kind} r ON r.taxonomy_id=t.id WHERE r.project_id=?`,
-      p.id,
+// Load each relation once per catalogue, keeping the project, media and approval order.
+async function projectRecords(rows: Row[], includePrivate: boolean): Promise<Row[]> {
+  if (!rows.length) return [];
+  const ids = rows.map(row => row.id);
+  const related = async (sql: string, omitProjectId = false) => {
+    const grouped = new Map<number, Row[]>();
+    for (const row of await all(sql, ids)) {
+      const { project_id, ...term } = row;
+      const group = grouped.get(project_id) ?? [];
+      group.push(omitProjectId ? term : row);
+      grouped.set(project_id, group);
+    }
+    return (id: number) => grouped.get(id) ?? [];
+  };
+  const terms = (kind: "platforms" | "technologies" | "tags") =>
+    related(
+      `SELECT r.project_id,t.id,t.name,t.slug,t.translations
+       FROM platform_app_taxonomy t JOIN platform_app_project_${kind} r ON r.taxonomy_id=t.id
+       WHERE r.project_id=ANY(?::bigint[]) ORDER BY r.id`,
+      true,
     );
-  const site = await settings();
-  return {
+  const [site, taxonomy, platforms, technologies, tags] = await Promise.all([
+    settings(), taxonomies(), terms("platforms"), terms("technologies"), terms("tags"),
+  ]);
+  const [features, media, demos, downloads] = await Promise.all([
+    related("SELECT * FROM platform_app_projectfeature WHERE project_id=ANY(?::bigint[]) ORDER BY id"),
+    related('SELECT * FROM platform_app_projectmedia WHERE project_id=ANY(?::bigint[]) ORDER BY "order",id'),
+    related("SELECT * FROM platform_app_demoendpoint WHERE project_id=ANY(?::bigint[]) ORDER BY id"),
+    related("SELECT * FROM platform_app_projectdownload WHERE project_id=ANY(?::bigint[])" +
+      (includePrivate ? "" : " AND approved=1") + " ORDER BY id"),
+  ]);
+  const byId = new Map(taxonomy.map(t => [t.id, t]));
+  return rows.map(p => ({
     ...p,
-    business_area: await one(
-      "SELECT * FROM platform_app_taxonomy WHERE id=?",
-      p.business_area_id,
-    ),
-    project_type: await one(
-      "SELECT * FROM platform_app_taxonomy WHERE id=?",
-      p.project_type_id,
-    ),
-    platforms: await terms("platforms"),
-    technologies: await terms("technologies"),
-    tags: await terms("tags"),
-    features: await all(
-      "SELECT * FROM platform_app_projectfeature WHERE project_id=?",
-      p.id,
-    ),
-    media: await all(
-      'SELECT * FROM platform_app_projectmedia WHERE project_id=? ORDER BY "order",id',
-      p.id,
-    ),
-    demos: (
-      await all(
-        "SELECT * FROM platform_app_demoendpoint WHERE project_id=?",
-        p.id,
-      )
-    ).map((d) => ({ ...d, available: demoUsable(d, site) })),
-    downloads: await all(
-      "SELECT * FROM platform_app_projectdownload WHERE project_id=?" +
-        (includePrivate ? "" : " AND approved=1"),
-      p.id,
-    ),
+    business_area: byId.get(p.business_area_id),
+    project_type: byId.get(p.project_type_id),
+    platforms: platforms(p.id),
+    technologies: technologies(p.id),
+    tags: tags(p.id),
+    features: features(p.id),
+    media: media(p.id),
+    demos: demos(p.id).map(d => ({ ...d, available: demoUsable(d, site) })),
+    downloads: downloads(p.id),
     availability_label: availability[p.availability],
     url: `/projects/${p.slug}/`,
-  };
+  }));
 }
-export async function projects(includePrivate = false) {
-  const where = includePrivate
-    ? ""
-    : `WHERE publication='published' ${process.env.DEMAVIO_SHOW_FIXTURES === "true" ? "" : "AND fixture=0"}`;
-  return Promise.all(
-    (
-      await all(
-        `SELECT * FROM platform_app_project ${where} ORDER BY featured_order,id`,
-      )
-    ).map((p) => projectRecord(p, includePrivate)),
+
+export async function projectRecord(p: Row, includePrivate = false) {
+  return (await projectRecords([p], includePrivate))[0];
+}
+
+function publishedProjects() {
+  return `WHERE publication='published' ${process.env.DEMAVIO_SHOW_FIXTURES === "true" ? "" : "AND fixture=0"}`;
+}
+
+export async function projectChoices(locale: Locale) {
+  const rows = await all(
+    `SELECT id,name,translations,availability FROM platform_app_project ${publishedProjects()} ORDER BY featured_order,id`,
   );
+  return localizeContent(rows, locale).map(({ id, name, availability }) => ({ id, name, availability }));
 }
+
+export async function projects(includePrivate = false) {
+  const rows = await all(
+    `SELECT * FROM platform_app_project ${includePrivate ? "" : publishedProjects()} ORDER BY featured_order,id`,
+  );
+  return projectRecords(rows, includePrivate);
+}
+
+export async function featuredCards(locale: Locale) {
+  const rows = await all(
+    `SELECT id,slug,name,translations,problem,availability,business_area_id,project_type_id,offline_capable,fixture
+     FROM platform_app_project ${publishedProjects()} ORDER BY featured_order,id LIMIT 3`,
+  );
+  if (!rows.length) return [];
+  const ids = rows.map(p => p.id);
+  const [taxonomy, features, media] = await Promise.all([
+    taxonomies(),
+    all("SELECT id,project_id,name,translations,implemented FROM platform_app_projectfeature WHERE project_id=ANY(?::bigint[]) ORDER BY id", ids),
+    all('SELECT * FROM platform_app_projectmedia WHERE project_id=ANY(?::bigint[]) ORDER BY "order",id', ids),
+  ]);
+  return localizeContent<Row[]>(rows.map(p => ({
+    ...p,
+    url: `/projects/${p.slug}/`,
+    business_area: taxonomy.find(t => t.id === p.business_area_id),
+    project_type: taxonomy.find(t => t.id === p.project_type_id),
+    features: features.filter(f => f.project_id === p.id),
+    media: media.filter(m => m.project_id === p.id),
+  })), locale);
+}
+
 export async function search(params: URLSearchParams, locale: Locale = "ar") {
   const english = translator("en");
   const q = (params.get("q") || "").trim().slice(0, 200).toLocaleLowerCase();

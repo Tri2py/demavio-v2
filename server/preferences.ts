@@ -16,9 +16,9 @@ export const getPreferences = cache(async () => {
 export async function getTranslation() {
   return translator((await getPreferences()).locale);
 }
-export async function localizedProjects() {
+export const localizedProjects = cache(async () => {
   return localizeContent(await projects(), (await getPreferences()).locale);
-}
+});
 export async function localizedTaxonomies() {
   return localizeContent(await taxonomies(), (await getPreferences()).locale);
 }

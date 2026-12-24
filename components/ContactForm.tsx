@@ -53,6 +53,7 @@ export function ContactForm({
   const [selectedProjects, setSelectedProjects] = useState<number[]>(
     initial.project_ids.filter(id => projects.some(p => p.id === id)),
   );
+  const requiresProject = kind === "purchase" || kind === "customization";
   function reviewForm(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget),
@@ -62,10 +63,9 @@ export function ContactForm({
       requestAnimationFrame(() => errorBox.current?.focus());
       return;
     }
-    if (
-      ["purchase", "customization"].includes(kind) &&
-      !selectedProjects.length
-    ) {
+    if (requiresProject && !selectedProjects.length) {
+      const picker = e.currentTarget.querySelector<HTMLDetailsElement>(".project-picker");
+      if (picker) picker.open = true;
       setError("اختر المشروع");
       requestAnimationFrame(() => errorBox.current?.focus());
       return;
@@ -146,7 +146,7 @@ export function ContactForm({
                   tr(
                     (
                       {
-                        general: "استفسار عام",
+                        general: initial.serviceTitle ? "طلب خدمة" : "استفسار عام",
                         purchase: "استفسار عن مشروع",
                         customization: "تخصيص مشروع",
                         new_solution: "حل جديد",
@@ -169,7 +169,7 @@ export function ContactForm({
               ].map(([label, value]) => (
                 <div key={label}>
                   <dt>{tr(label)}</dt>
-                  <dd>{tr(value)}</dd>
+                  <dd dir="auto">{value}</dd>
                 </div>
               ))}
             </dl>
@@ -205,7 +205,7 @@ export function ContactForm({
           <form ref={form} onSubmit={reviewForm}>
             <div className="form-section-heading">
               <h2>{tr("لنبدأ بالأساسيات")}</h2>
-              <p>{tr("بياناتك تُستخدم للتواصل معك فقط — الاسم ووسيلة تواصل واحدة تكفي للبدء.")}</p>
+              <p>{tr("أضف اسمك ووسيلة تواصل واحدة، ثم لخّص ما تحتاجه.")}</p>
             </div>
             <div className="form-grid">
               <label className="full">
@@ -220,41 +220,48 @@ export function ContactForm({
                       setSelectedProjects(ids => ids.filter(id => projects.some(p => p.id === id && ["ready", "customizable"].includes(p.availability))));
                   }}
                 >
-                  <option value="general">{tr("استفسار عام")}</option>
+                  <option value="general">{tr(initial.serviceTitle ? "طلب خدمة" : "استفسار عام")}</option>
                   <option value="purchase" disabled={!hasOffers}>{tr("استفسار عن مشروع")}</option>
                   <option value="customization" disabled={!hasOffers}>{tr("تخصيص مشروع")}</option>
                   <option value="new_solution">{tr("حل جديد")}</option>
                   <option value="maintenance">{tr("صيانة")}</option>
                 </select>
               </label>
-              {projects.length > 0 && <fieldset className="full">
-                <legend>{tr("المشاريع المختارة")}</legend>
-                <p className="status-note">
-                  {tr(
-                    "اختياري للاستفسار العام؛ يمكنك اختيار ثلاثة مشاريع كحد أقصى.",
-                  )}
-                </p>
-                {projects.map((p) => (
-                  <label className="check" key={p.id}>
-                    <input
-                      type="checkbox"
-                      checked={selectedProjects.includes(p.id)}
-                      disabled={
-                        (["purchase", "customization"].includes(kind) && !["ready", "customizable"].includes(p.availability)) ||
-                        (selectedProjects.length >= 3 && !selectedProjects.includes(p.id))
-                      }
-                      onChange={(e) =>
-                        setSelectedProjects(
-                          e.target.checked
-                            ? [...selectedProjects, p.id]
-                            : selectedProjects.filter((id) => id !== p.id),
-                        )
-                      }
-                    />
-                    {tr(p.name)}
-                  </label>
-                ))}
-              </fieldset>}
+              {projects.length > 0 && (
+                <details
+                  className="optional-intake project-picker full"
+                  open={requiresProject || selectedProjects.length > 0}
+                >
+                  <summary>
+                    {tr(requiresProject ? "اختر المشروع" : "ربط الطلب بمشروع (اختياري)")}
+                    {selectedProjects.length > 0 && <bdi>{selectedProjects.length} / 3</bdi>}
+                  </summary>
+                  <fieldset>
+                    <legend className="visually-hidden">{tr("المشاريع المختارة")}</legend>
+                    <p className="status-note">{tr("يمكنك اختيار ثلاثة مشاريع كحد أقصى.")}</p>
+                    {projects.map((p) => (
+                      <label className="check" key={p.id}>
+                        <input
+                          type="checkbox"
+                          checked={selectedProjects.includes(p.id)}
+                          disabled={
+                            (requiresProject && !["ready", "customizable"].includes(p.availability)) ||
+                            (selectedProjects.length >= 3 && !selectedProjects.includes(p.id))
+                          }
+                          onChange={(e) =>
+                            setSelectedProjects(
+                              e.target.checked
+                                ? [...selectedProjects, p.id]
+                                : selectedProjects.filter((id) => id !== p.id),
+                            )
+                          }
+                        />
+                        {tr(p.name)}
+                      </label>
+                    ))}
+                  </fieldset>
+                </details>
+              )}
               <label className="full">
                 <span>{tr("الاسم")} <span className="required-label">{tr("مطلوب")}</span></span>
                 <input
@@ -295,27 +302,10 @@ export function ContactForm({
               </label>
               <p id="contact-method-help" className="field-help full">{tr("أدخل البريد الإلكتروني أو رقم الهاتف؛ لا يلزم إدخال الاثنين.")}</p>
               <label className="full">
-                {tr("النشاط")}
-                <input
-                  name="business"
-                  required={kind === "new_solution"}
-                  maxLength={200}
-                  defaultValue={values.business || ""}
-                />
-              </label>
-              <label className="full">
-                {tr("المشكلة")}
-                <textarea
-                  name="problem"
-                  required={kind === "new_solution"}
-                  maxLength={4000}
-                  defaultValue={values.problem || ""}
-                />
-              </label>
-              <label className="full">
-                {tr("ملخص الاحتياج")}
+                <span>{tr("ملخص الاحتياج")} <span className="required-label">{tr("مطلوب")}</span></span>
                 <textarea
                   id="summary"
+                  placeholder={tr("ما الذي تريد بناءه أو تحسينه؟")}
                   name="summary"
                   required
                   minLength={5}
@@ -323,6 +313,33 @@ export function ContactForm({
                   defaultValue={values.summary || ""}
                 />
               </label>
+              <details
+                className="optional-intake full"
+                open={kind === "new_solution" || !!(values.business || values.problem)}
+                onInvalidCapture={event => { event.currentTarget.open = true; }}
+              >
+                <summary>{tr(kind === "new_solution" ? "تفاصيل النشاط والمشكلة" : "النشاط والمشكلة (اختياري)")}</summary>
+                <div className="form-grid">
+                  <label className="full">
+                    <span>{tr("النشاط")} {kind === "new_solution" && <span className="required-label">{tr("مطلوب")}</span>}</span>
+                    <input
+                      name="business"
+                      required={kind === "new_solution"}
+                      maxLength={200}
+                      defaultValue={values.business || ""}
+                    />
+                  </label>
+                  <label className="full">
+                    <span>{tr("المشكلة")} {kind === "new_solution" && <span className="required-label">{tr("مطلوب")}</span>}</span>
+                    <textarea
+                      name="problem"
+                      required={kind === "new_solution"}
+                      maxLength={4000}
+                      defaultValue={values.problem || ""}
+                    />
+                  </label>
+                </div>
+              </details>
               <details className="optional-intake full" open={!!(values.budget || values.timing)}>
                 <summary>{tr("الميزانية والموعد (اختياري)")}</summary>
                 <div className="form-grid">

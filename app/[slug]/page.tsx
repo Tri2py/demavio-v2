@@ -63,14 +63,7 @@ export default async function Content({ params }: { params: Promise<{ slug: stri
   if (slug === "services") {
     return (
       <>
-        <section className="page-intro supporting-intro services-intro">
-          <h1>{tr("الخدمات وعن المنصة")}</h1>
-          <p className="services-lead">
-            {tr("نقرّب المسافة بين احتياجك اليومي والحل البرمجي المناسب: أنظمة جاهزة للتجربة، تخصيص دقيق، أو بناء كامل على مقاس فريقك.")}
-          </p>
-        </section>
-
-        <ServicesOverview tr={tr} />
+        <ServicesOverview />
 
         <section id="about" className="services-about-band" aria-labelledby="about-merged-title">
           <div className="services-about-head">

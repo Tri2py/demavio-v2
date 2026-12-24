@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { post } from "./api";
+import { Icon } from "./Icon";
 import { useTranslation } from "./Preferences";
 
 type Session = { conversation_id: string; token: string };
@@ -27,6 +28,11 @@ export function Assistant({ provider }: { provider: "gemini" | "zai" | null }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const field = useRef<HTMLTextAreaElement>(null);
+
+  const thread = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (turns.length || busy) thread.current?.lastElementChild?.scrollIntoView({ block: "nearest" });
+  }, [turns.length, busy]);
 
   async function send() {
     const message = question.trim();
@@ -57,7 +63,7 @@ export function Assistant({ provider }: { provider: "gemini" | "zai" | null }) {
   return (
     <div className="assistant-layout assistant-layout-single">
       <section className="conversation-panel site-guide" aria-labelledby="site-guide-title">
-        <h2 id="site-guide-title">{tr("كيف نساعدك على الموقع؟")}</h2>
+        <h2 id="site-guide-title"><Icon name="chat" duotone /> {tr("كيف نساعدك على الموقع؟")}</h2>
         <div className="assistant-starters-list">
           {examples.map(example => (
             <button key={example} className="assistant-starter-chip" type="button" disabled={busy}
@@ -66,7 +72,7 @@ export function Assistant({ provider }: { provider: "gemini" | "zai" | null }) {
             </button>
           ))}
         </div>
-        <div className="site-guide-thread" role="log" aria-labelledby="site-guide-title">
+        <div className="site-guide-thread" ref={thread} role="log" aria-labelledby="site-guide-title">
           {turns.map(({ question, reply }, index) => (
             <div className="site-guide-turn" key={index}>
               <p className="site-guide-question" dir="auto">{question}</p>
@@ -76,10 +82,16 @@ export function Assistant({ provider }: { provider: "gemini" | "zai" | null }) {
               </article>
             </div>
           ))}
+          {busy && (
+            <div className="site-guide-turn">
+              <p className="site-guide-question" dir="auto">{question.trim()}</p>
+              <p className="site-guide-pending">{tr("جارٍ الرد…")}</p>
+            </div>
+          )}
         </div>
         <form className="assistant-composer" onSubmit={event => { event.preventDefault(); void send(); }}>
           <label htmlFor="site-guide-question">{tr("سؤالك عن الموقع أو خدماتنا")}</label>
-          <textarea id="site-guide-question" ref={field} value={question} required maxLength={1200} rows={3}
+          <textarea id="site-guide-question" ref={field} dir="auto" value={question} required maxLength={1200} rows={2} placeholder={tr("اكتب سؤالك هنا…")}
             readOnly={busy} onChange={event => setQuestion(event.target.value)} />
           {!session && (
             <label className="check">

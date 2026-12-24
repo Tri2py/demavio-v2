@@ -12,6 +12,7 @@ const links = [
   ["/services/", "الخدمات", "code"],
   ["/projects/", "المشاريع", "grid"],
   ["/assistant/", "مساعد الموقع", "chat"],
+  ["/track/", "تتبّع الطلب", "document"],
 ];
 export function Header({ name }: { name: string }) {
   const tr = useTranslation();
@@ -19,15 +20,11 @@ export function Header({ name }: { name: string }) {
   const brandName = locale === "ar" && name === "Demavio" ? "ديمافيو" : tr(name);
   const path = usePathname(),
     [open, setOpen] = useState(false),
-    [mobile, setMobile] = useState(false),
     button = useRef<HTMLButtonElement>(null),
     header = useRef<HTMLElement>(null);
   useEffect(() => {
     const media = matchMedia("(max-width:900px)");
-    const update = () => {
-      setMobile(media.matches);
-      setOpen(false);
-    };
+    const update = () => setOpen(false);
     update();
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
@@ -63,7 +60,7 @@ export function Header({ name }: { name: string }) {
           aria-label={`${brandName} — ${tr("الرئيسية")}`}
         >
           <span className="brand-mark">
-            <Image src="/static/demavio-brand-mark.png" alt="" width={56} height={56} />
+            <Image src="/static/demavio-brand-mark.png" alt="" width={56} height={56} loading="eager" />
           </span>
           <bdi className="brand-wordmark">{brandName}</bdi>
         </Link>
@@ -71,7 +68,6 @@ export function Header({ name }: { name: string }) {
         <button
           ref={button}
           className="button secondary small nav-toggle"
-          hidden={!mobile}
           type="button"
           aria-controls="primary-navigation"
           aria-expanded={open}
@@ -84,7 +80,6 @@ export function Header({ name }: { name: string }) {
           id="primary-navigation"
           aria-label={tr("التنقل الرئيسي")}
           data-open={open ? "true" : "false"}
-          hidden={mobile && !open}
           onBlur={(e) => {
             if (
               !e.currentTarget.contains(e.relatedTarget as Node) &&
