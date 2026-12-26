@@ -4,15 +4,23 @@ import {
   pbkdf2Sync,
   timingSafeEqual,
 } from "node:crypto";
+import { isIP } from "node:net";
 import { all, one, run, transaction, insert, now, type Row } from "./db";
 export class ServiceError extends Error {
   constructor(
     public code: string,
     message: string,
     public status = 400,
+    public retryAfterSeconds?: number,
   ) {
     super(message);
   }
+}
+export function serviceErrorHeaders(error: ServiceError): Record<string, string> {
+  const headers: Record<string, string> = { "Cache-Control": "no-store" };
+  if (error.retryAfterSeconds !== undefined)
+    headers["Retry-After"] = String(error.retryAfterSeconds);
+  return headers;
 }
 export const hash = (value: string) =>
   createHash("sha256").update(value).digest("hex");
@@ -22,9 +30,18 @@ export function hashEquals(a: string, b: string) {
   return bufA.length === bufB.length && timingSafeEqual(bufA, bufB);
 }
 export function clientFingerprint(headers: Headers) {
-  const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const realIp = headers.get("x-real-ip")?.trim();
-  return hash("ip:" + (forwarded || realIp || "local"));
+  // A self-hosted proxy must overwrite the client-IP headers. Vercel provides
+  // its own client address even when other proxies rewrite X-Forwarded-For.
+  const platformIp = process.env.VERCEL === "1" ? headers.get("x-vercel-forwarded-for") : null;
+  for (const raw of [platformIp, headers.get("x-real-ip"), headers.get("x-forwarded-for")?.split(",").at(-1)]) {
+    const ip = raw?.trim();
+    if (!ip || ip.includes("%")) continue;
+    const family = isIP(ip);
+    if (family === 4) return hash("ip:" + ip);
+    if (family === 6)
+      return hash("ip:" + new URL("http://[" + ip + "]/").hostname.slice(1, -1));
+  }
+  return hash("ip:local");
 }
 export function verifyOrigin(headers: Headers, requestUrl: string) {
   const fetchSite = headers.get("sec-fetch-site");
@@ -54,20 +71,55 @@ export function dummyPasswordVerify(password: string) {
 }
 export const administrator = (user: Row) =>
   !!user.is_superuser || user.role === "administrator";
-export async function rateLimit(key: string, limit: number, seconds = 3600) {
-  const row = await one(
-    "INSERT INTO node_limits(key,count,expires) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=CASE WHEN node_limits.expires<=? THEN 1 ELSE node_limits.count+1 END, expires=CASE WHEN node_limits.expires<=? THEN EXCLUDED.expires ELSE node_limits.expires END RETURNING count",
-    key,
-    Date.now() + seconds * 1000,
-    Date.now(),
-    Date.now(),
+function tooManyRequests(expires: number) {
+  return new ServiceError(
+    "rate_limit",
+    "Too many requests. Try again later.",
+    429,
+    Math.max(1, Math.ceil((expires - Date.now()) / 1000)),
   );
-  if (row!.count > limit)
-    throw new ServiceError(
-      "rate_limit",
-      "Too many requests. Try again later.",
-      429,
-    );
+}
+
+// Suppress public read bursts on each warm instance without writing to
+// Postgres per GET. Writes and external calls use shared quotas below.
+const readWindows = new Map<string, { count: number; expires: number }>();
+export function throttlePublicRead(fingerprint: string) {
+  const time = Date.now();
+  const window = readWindows.get(fingerprint);
+  if (window && window.expires > time) {
+    if (window.count >= 30) throw tooManyRequests(window.expires);
+    window.count++;
+    return;
+  }
+  readWindows.delete(fingerprint);
+  // Fixed window lengths keep the earliest expiry at the head of the map.
+  if (readWindows.size >= 2048)
+    readWindows.delete(readWindows.keys().next().value!);
+  readWindows.set(fingerprint, { count: 1, expires: time + 10_000 });
+}
+
+export async function rateLimit(key: string, limit: number, seconds = 3600) {
+  const time = Date.now();
+  const row = await one(
+    `INSERT INTO node_limits(key,count,expires) VALUES(?,1,?)
+     ON CONFLICT(key) DO UPDATE SET
+       count=CASE WHEN node_limits.expires<=? THEN 1 ELSE node_limits.count+1 END,
+       expires=CASE WHEN node_limits.expires<=? THEN EXCLUDED.expires ELSE node_limits.expires END
+     WHERE node_limits.expires<=? OR node_limits.count<?
+     RETURNING count,expires`,
+    key,
+    time + seconds * 1000,
+    time,
+    time,
+    time,
+    limit,
+  );
+  if (!row) {
+    // Rejected requests do not rewrite the row or extend the window.
+    const blocked = await one("SELECT expires FROM node_limits WHERE key=?", key);
+    throw tooManyRequests(Number(blocked?.expires ?? time));
+  }
+  if (row.count > limit) throw tooManyRequests(Number(row.expires));
 }
 export function passwordHash(password: string) {
   const salt = randomBytes(16).toString("hex"),

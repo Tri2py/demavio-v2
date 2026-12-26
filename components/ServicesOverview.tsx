@@ -46,11 +46,12 @@ export function ServicesOverview({ home = false }: { home?: boolean }) {
       </div>
       <div id="service-list" className="services-grid">
         {visible.map(({ id, title, body }) => (
-          <article className="service-card" key={id}>
+          <article className="service-card" key={id} id={id}>
             <CardHeading>{tr(title)}</CardHeading>
             <p>{tr(body)}</p>
             <Link
               className="service-request"
+              prefetch={false}
               href={`/contact/?source=services&service=${id}`}
               aria-label={`${tr("اطلب الخدمة")} — ${tr(title)}`}
             >

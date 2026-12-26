@@ -6,7 +6,10 @@ import Link from "next/link";
 
 export async function generateMetadata() {
   const tr = await getTranslation();
-  return { title: tr("مساعد الموقع") };
+  return {
+    title: tr("مساعد الموقع"),
+    description: tr("اسأل عن خدمات ديمافيو، تصفّح المشاريع والتجارب، أو اعرف كيف ترسل طلبًا وتتابعه."),
+  };
 }
 
 export default async function AssistantPage() {

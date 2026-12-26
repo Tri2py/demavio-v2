@@ -1,13 +1,16 @@
 import type { MetadataRoute } from "next";
-export const dynamic = "force-dynamic";
+import { siteOrigin } from "@/server/seo";
+
 export default function robots(): MetadataRoute.Robots {
+  if (process.env.VERCEL_ENV === "preview") {
+    return { rules: { userAgent: "*", disallow: "/" } };
+  }
   return {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin/", "/api/", "/contact/", "/assistant/"],
+      disallow: ["/admin/", "/api/", "/demos/", "/track/", "/contact/", "/assistant/"],
     },
-    sitemap:
-      (process.env.PUBLIC_ORIGIN || "http://127.0.0.1:3000") + "/sitemap.xml",
+    sitemap: siteOrigin + "/sitemap.xml",
   };
 }

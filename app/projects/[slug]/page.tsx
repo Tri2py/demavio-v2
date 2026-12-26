@@ -1,4 +1,6 @@
-import { getTranslation, localizedProjects } from "@/server/preferences";
+import { getPreferences, getTranslation, localizedProject } from "@/server/preferences";
+import { pageMetadata, siteOrigin } from "@/server/seo";
+import { ProjectDiscovery } from "@/components/Discovery";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Row } from "@/server/db";
@@ -9,13 +11,17 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const tr = await getTranslation();
-  const { slug } = await params,
-    p = (await localizedProjects()).find((p) => p.slug === slug);
-  return {
-    title: tr(p?.name || "المشروع غير متاح"),
-    description: p?.description ? tr(p.description).slice(0, 160) : undefined,
-  };
+  const { slug } = await params;
+  const p = await localizedProject(slug);
+  if (!p) notFound();
+  if (p.fixture) return { title: (await getTranslation())(p.name) };
+  const cover = p.media.find((m: Row) => m.kind === "image" && m.image);
+  return pageMetadata({
+    path: p.url,
+    title: p.name,
+    description: p.description || p.problem || p.name,
+    image: cover ? siteOrigin + "/media/" + cover.image : undefined,
+  });
 }
 export default async function Detail({
   params,
@@ -24,13 +30,14 @@ export default async function Detail({
 }) {
   const tr = await getTranslation();
   const { slug } = await params,
-    p = (await localizedProjects()).find((p) => p.slug === slug);
+    p = await localizedProject(slug);
   if (!p) notFound();
   await audit("project_viewed", String(p.id));
   const livePreviews = p.demos.filter(
     (demo: Row) => demo.kind === "live" && demo.available,
   );
   const proposedFeatures = p.features.filter((feature: Row) => !feature.implemented);
+  const separator = (await getPreferences()).locale === "ar" ? "، " : ", ";
   const contact = `/contact/?project=${p.id}`;
   return (
     <>
@@ -67,10 +74,10 @@ export default async function Detail({
                     : "new_solution")
                 }
               >
-                {tr("ناقش التخصيص أو حلًا مشابهًا")}
+                {tr(["ready", "customizable"].includes(p.availability) ? "تخصيص المشروع" : "اطلب حلًا مشابهًا")}
               </Link>
+              <ShareProject title={tr(p.name)} />
             </div>
-            <ShareProject title={tr(p.name)} />
           </div>
         </div>
       </section>
@@ -113,9 +120,9 @@ export default async function Detail({
           <p className="plain-copy">{tr(p.limitations)}</p>
           <p>{tr(p.operating_requirements)}</p>
           <h3>{tr("المنصات")}</h3>
-          <p>{p.platforms.map((t: Row) => tr(t.name)).join("، ")}</p>
+          <p>{p.platforms.map((t: Row) => tr(t.name)).join(separator)}</p>
           <h3>{tr("التقنيات")}</h3>
-          <p>{p.technologies.map((t: Row) => tr(t.name)).join("، ")}</p>
+          <p>{p.technologies.map((t: Row) => tr(t.name)).join(separator)}</p>
           <h3>{tr("الأدوار")}</h3>
           <p>{tr(p.roles)}</p>
         </section>
@@ -154,6 +161,7 @@ export default async function Detail({
           </section>
         )}
       </div>
+      {!p.fixture && <ProjectDiscovery project={p} />}
     </>
   );
 }

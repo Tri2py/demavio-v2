@@ -4,6 +4,9 @@ import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { one } from "@/server/db";
 import { ServicesOverview } from "@/components/ServicesOverview";
+import { ServicesDiscovery } from "@/components/Discovery";
+import { pageMetadata } from "@/server/seo";
+import { cache } from "react";
 
 const pages: Record<string, { title: string }> = {
   services: { title: "الخدمات وعن المنصة" },
@@ -27,27 +30,39 @@ const ABOUT_PILLARS = [
   },
 ] as const;
 
+const contentPage = cache((slug: string) =>
+  one("SELECT title,body,translations,approved FROM platform_app_contentpage WHERE slug=?", slug),
+);
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const tr = await getTranslation();
-  const effectiveSlug = slug === "about" ? "services" : slug;
-  if (!pages[effectiveSlug]) return { title: tr("الصفحة غير متاحة"), robots: { index: false } };
-  const record = await one("SELECT title,translations,approved FROM platform_app_contentpage WHERE slug=?", effectiveSlug);
-  return {
-    title: tr(record?.approved ? localizeContent(record, (await getPreferences()).locale).title : pages[effectiveSlug].title),
-    robots: effectiveSlug === "services" || record?.approved ? undefined : { index: false, follow: true },
-  };
+  if (slug === "services" || slug === "about") {
+    return pageMetadata({
+      path: "/services/",
+      title: "خدماتنا الهندسية",
+      description: "نصمّم ونطوّر مواقع وتطبيقات وأنظمة تناسب عملك، ونرافق فريقك من الفكرة إلى الإطلاق والصيانة.",
+    });
+  }
+  if (!Object.hasOwn(pages, slug)) notFound();
+  const record = await contentPage(slug);
+  if (!record?.approved) return { title: (await getTranslation())(pages[slug].title) };
+  const page = localizeContent(record, (await getPreferences()).locale);
+  return pageMetadata({
+    path: "/" + slug + "/",
+    title: page.title,
+    description: page.body || page.title,
+  });
 }
 
 export default async function Content({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   if (slug === "about") redirect("/services/");
   const tr = await getTranslation();
-  if (!pages[slug]) notFound();
+  if (!Object.hasOwn(pages, slug)) notFound();
   const locale = (await getPreferences()).locale;
   const [rawPage, rawAbout] = await Promise.all([
-    one("SELECT * FROM platform_app_contentpage WHERE slug=?", slug),
-    slug === "services" ? one("SELECT * FROM platform_app_contentpage WHERE slug=?", "about") : Promise.resolve(null),
+    contentPage(slug),
+    slug === "services" ? contentPage("about") : undefined,
   ]);
   const page = localizeContent(rawPage, locale);
   const aboutPage = localizeContent(rawAbout, locale);
@@ -129,6 +144,7 @@ export default async function Content({ params }: { params: Promise<{ slug: stri
             </div>
           </aside>
         </div>
+        <ServicesDiscovery />
       </>
     );
   }

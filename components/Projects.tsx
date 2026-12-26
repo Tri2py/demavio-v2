@@ -2,8 +2,9 @@
 
 import { useTheme, useTranslation } from "@/components/Preferences";
 import Link from "next/link";
+import { preload } from "react-dom";
 import type { Row } from "@/server/db";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 function themeImageSrc(src: string, theme: "light" | "dark") {
   // Only the six bundled demos have pre-sized card images. Uploaded media keeps its original URL.
   const path = /^\/media\/uploads\/preview-(clinic-booking|kitchen-orders|membership-hub|pos-fast|repair-desk|warehouse-sync)\.jpg$/.test(src)
@@ -42,7 +43,7 @@ function useProjectImageSource(src: string) {
   return visible;
 }
 
-export function ProjectVisual({ project: p }: { project: Row }) {
+export function ProjectVisual({ project: p, priority = false }: { project: Row; priority?: boolean }) {
   const tr = useTranslation();
   const [failed, setFailed] = useState<string[]>([]);
   const cover = p.media.find(
@@ -57,6 +58,7 @@ export function ProjectVisual({ project: p }: { project: Row }) {
   const source = failed.includes(thumbnail)
     ? thumbnail.replace("/static/project-cards/", "/media/uploads/")
     : thumbnail;
+  if (priority && source && !failed.includes(source)) preload(source, { as: "image", fetchPriority: "high" });
   return (
     <div
       className={`story-visual story-${p.business_area.slug}${p.offline_capable ? " story-offline" : ""}`}
@@ -65,11 +67,13 @@ export function ProjectVisual({ project: p }: { project: Row }) {
         <img
           className="story-cover"
           src={source}
-          alt={tr(cover.alt)}
+          alt={tr(cover.alt || p.name)}
           onError={() => setFailed(previous => [...previous, source])}
-          width="680"
-          height="480"
-          loading="lazy"
+          width="960"
+          height="536"
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
+          decoding="async"
         />
       ) : (
         <>
@@ -103,73 +107,96 @@ export function ProjectVisual({ project: p }: { project: Row }) {
     </div>
   );
 }
-export function ProjectStory({ project: p }: { project: Row }) {
+export function ProjectPicture({ project: p, priority = false }: { project: Row; priority?: boolean }) {
   const tr = useTranslation();
-  const demo = p.demos.find((d: Row) => d.available);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [preview, setPreview] = useState("");
+  const [zoom, setZoom] = useState(false);
+  const title = tr(p.name);
+  const viewport = useRef<HTMLDivElement>(null);
+
+  function centerImage() {
+    const frame = viewport.current;
+    if (!frame) return;
+    frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) / 2;
+    frame.scrollTop = (frame.scrollHeight - frame.clientHeight) / 2;
+  }
+  useEffect(centerImage, [zoom]);
+
+  function openPreview(button: HTMLButtonElement) {
+    const image = button.parentElement?.querySelector("img");
+    if (!image || !dialog.current) return;
+    setZoom(window.innerWidth < 760);
+    setPreview(image.currentSrc || image.src);
+    dialog.current.showModal();
+  }
+
   return (
-    <article className="project-story">
-      <div className="story-copy">
-        <div className="story-meta">
-          <span>{tr(p.business_area.name)}</span>
+    <div className="portfolio-picture">
+      <ProjectVisual project={p} priority={priority} />
+      {p.media.length > 0 && (
+        <button
+          className="open-preview" type="button" aria-haspopup="dialog"
+          aria-label={tr("تكبير المعاينة") + " — " + title} title={tr("تكبير المعاينة")}
+          onClick={event => openPreview(event.currentTarget)}
+        >
+          <span className="visually-hidden">{tr("تكبير المعاينة")}</span>
+        </button>
+      )}
+      <dialog
+        ref={dialog} className="image-viewer" aria-label={title}
+        onClose={() => setPreview("")}
+        onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}
+      >
+        <div className="viewer-bar">
+          <strong>{title}</strong>
+          <button type="button" onClick={() => dialog.current?.close()}>{tr("إغلاق")}</button>
         </div>
-        <h3>
-          <Link href={p.url}>{tr(p.name)}</Link>
-        </h3>
-        <p>{tr(p.problem).slice(0, 180)}</p>
-        <div className="story-platforms">
-          {p.platforms.map((t: Row) => (
-            <span key={t.id}>{tr(t.name)}</span>
-          ))}
-        </div>
-        {!!p.fixture && (
-          <p className="fixture-label">
-            {tr("مثال تطوير — ليس عرضًا تجاريًا")}
-          </p>
+        {preview && (
+          <div ref={viewport} className="viewer-image" role="region" tabIndex={0} aria-label={title} data-zoom={zoom}>
+            <img onLoad={centerImage} src={preview} alt={tr(p.media[0].alt || p.name)} />
+          </div>
         )}
-        <div className="story-actions">
-          <Link className="button" href={p.url}>
-            {tr("اكتشف المشروع")}
-          </Link>
-          {demo && (
-            <Link className="text-link" href={`/demos/${demo.id}/`}>
-              {tr("عن التجربة")}
-            </Link>
-          )}
+        <div className="viewer-bar">
+          <button type="button" onClick={() => setZoom(!zoom)}>
+            {tr(zoom ? "عرض الصورة كاملة" : "تكبير")}
+          </button>
+          {zoom && <span>{tr("اسحب الصورة لاستكشافها")}</span>}
         </div>
-      </div>
-      <ProjectVisual project={p} />
-    </article>
+      </dialog>
+    </div>
   );
 }
-export function ProjectCard({ project: p }: { project: Row }) {
+
+function projectRequest(p: Row) {
+  const kind = ["ready", "customizable"].includes(p.availability) ? "customization" : "new_solution";
+  return `/contact/?project=${p.id}&kind=${kind}`;
+}
+
+export function ProjectLinks({ project: p }: { project: Row }) {
   const tr = useTranslation();
   return (
-    <article className="project-card">
-      <ProjectVisual project={p} />
-      <div className="card-body">
-        <div className="meta">
-          <span>{tr(p.business_area.name)}</span>
-        </div>
-        <h3>
-          <Link href={p.url}>{tr(p.name)}</Link>
-        </h3>
-        <p className="card-excerpt">{tr(p.problem).slice(0, 140)}</p>
-        {!!p.fixture && (
-          <p className="fixture-label">
-            {tr("مثال تطوير — ليس عرضًا تجاريًا")}
-          </p>
-        )}
-        <div className="actions">
-          <Link className="button" href={p.url}>
-            {tr("اكتشف المشروع")}
-          </Link>
-          <Link
-            className="text-link"
-            href={`/contact/?project=${p.id}&kind=${["ready", "customizable"].includes(p.availability) ? "customization" : "new_solution"}`}
-          >
-            {tr("ناقش احتياجك")}
-          </Link>
-        </div>
+    <div className="portfolio-links">
+      <Link className="button" prefetch={false} href={p.url} aria-label={tr("اكتشف المشروع") + " — " + tr(p.name)}>
+        {tr("اكتشف المشروع")}
+      </Link>
+      <Link className="studio-link" prefetch={false} href={projectRequest(p)} aria-label={tr("ناقش احتياجك") + " — " + tr(p.name)}>
+        {tr("ناقش احتياجك")}
+      </Link>
+    </div>
+  );
+}
+
+export function ProjectCard({ project: p, priority = false }: { project: Row; priority?: boolean }) {
+  const tr = useTranslation();
+  return (
+    <article className="project-card catalog-entry">
+      <ProjectPicture project={p} priority={priority} />
+      <div className="catalog-copy">
+        <h3><Link href={p.url} prefetch={false}>{tr(p.name)}</Link></h3>
+        <p>{tr(p.description || p.problem)}</p>
+        {!!p.fixture && <p className="fixture-label">{tr("مثال تطوير — ليس عرضًا تجاريًا")}</p>}
+        <ProjectLinks project={p} />
       </div>
     </article>
   );

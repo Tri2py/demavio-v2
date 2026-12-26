@@ -1,7 +1,7 @@
 :root {
-  --font-arabic: "Noto Sans Arabic Variable", Tahoma, sans-serif;
-  --font-latin: "DM Sans Variable", Arial, sans-serif;
-  --font-body: "DM Sans Variable", "Noto Sans Arabic Variable", Tahoma, Arial, sans-serif;
+  --font-arabic: var(--dm-arabic), Tahoma, sans-serif;
+  --font-latin: var(--dm-latin), Arial, sans-serif;
+  --font-body: var(--dm-latin), var(--dm-arabic), Tahoma, Arial, sans-serif;
 }
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{font-family:var(--font-body);font-weight:400;line-height:1.9;font-kerning:normal;font-size-adjust:from-font;font-synthesis:none}

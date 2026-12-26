@@ -7,7 +7,10 @@ import { ContactForm } from "@/components/ContactForm";
 import { services } from "@/components/services";
 export async function generateMetadata() {
   const tr = await getTranslation();
-  return { title: tr("تواصل مع الفريق") };
+  return {
+    title: tr("تواصل مع الفريق"),
+    description: tr("جهّز طلبك، راجعه، ثم أكد حفظه. الاتفاق والتفاصيل مع الفريق مباشرةً."),
+  };
 }
 export default async function Contact({
   searchParams,

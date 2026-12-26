@@ -51,7 +51,13 @@ export function Header({ name }: { name: string }) {
     };
   }, [open]);
   return (
-    <header className="header demavio-header" ref={header}>
+    <header
+      className="header demavio-header"
+      ref={header}
+      onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node)) setOpen(false);
+      }}
+    >
       <div className="shell header-inner">
         <Link
           className="brand"
@@ -59,7 +65,7 @@ export function Header({ name }: { name: string }) {
           aria-label={`${brandName} — ${tr("الرئيسية")}`}
         >
           <span className="brand-mark">
-            <Image src="/static/demavio-brand-mark.png" alt="" width={56} height={56} loading="eager" />
+            <Image unoptimized src="/static/demavio-mark-256.webp" alt="" width={56} height={56} loading="eager" />
           </span>
           <bdi className="brand-wordmark">{brandName}</bdi>
         </Link>
@@ -78,18 +84,12 @@ export function Header({ name }: { name: string }) {
           id="primary-navigation"
           aria-label={tr("التنقل الرئيسي")}
           data-open={open ? "true" : "false"}
-          onBlur={(e) => {
-            if (
-              !e.currentTarget.contains(e.relatedTarget as Node) &&
-              e.relatedTarget !== button.current
-            )
-              setOpen(false);
-          }}
         >
           <div className="nav-links">
             {links.map(([url, label]) => (
               <Link
                 key={url}
+                prefetch={false}
                 href={url}
                 onClick={() => setOpen(false)}
                 aria-current={
@@ -105,6 +105,7 @@ export function Header({ name }: { name: string }) {
           <Link
             className="button nav-contact"
             href="/contact/"
+            prefetch={false}
             onClick={() => setOpen(false)}
             aria-current={path.startsWith("/contact") ? "page" : undefined}
           >

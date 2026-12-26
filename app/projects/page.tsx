@@ -1,29 +1,38 @@
 import { DisclosureLabel } from "@/components/DisclosureLabel";
-import { getPreferences, localizedTaxonomies } from "@/server/preferences";
-import { getTranslation } from "@/server/preferences";
+import { getPreferences, getTranslation, localizedTaxonomies } from "@/server/preferences";
 import Link from "next/link";
-import { search, projects, taxonomies, availability } from "@/server/catalog";
+import { search, projectCardData, availability } from "@/server/catalog";
+import { pageMetadata } from "@/server/seo";
+import { CatalogueDiscovery } from "@/components/Discovery";
 import { ProjectCard } from "@/components/Projects";
-export async function generateMetadata() {
-  const tr = await getTranslation();
-  return { title: tr("المشاريع") };
-}
-export default async function Catalog({
-  searchParams,
-}: {
+
+type CatalogProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const tr = await getTranslation();
-  const query = await searchParams,
-    params = new URLSearchParams(
-      Object.entries(query).filter(([, v]) => typeof v === "string") as [
-        string,
-        string,
-      ][],
-    ),
-    page = await search(params, (await getPreferences()).locale),
-    terms = await localizedTaxonomies();
-  const catalogEmpty = page.count === 0 && (await projects()).length === 0;
+};
+
+function hasFilters(query: Awaited<CatalogProps["searchParams"]>) {
+  return ["q", "business", "type", "platform", "availability", "technology", "demo", "sort", "page"]
+    .some(key => !!query[key]);
+}
+
+export async function generateMetadata({ searchParams }: CatalogProps) {
+  return pageMetadata({
+    path: "/projects/",
+    title: "المشاريع",
+    description: "استكشف المميزات الموجودة وافهم ما يحتاج تخصيصًا قبل اختيار المشروع.",
+    index: !hasFilters(await searchParams),
+  });
+}
+export default async function Catalog({ searchParams }: CatalogProps) {
+  const [query, { locale }, tr] = await Promise.all([searchParams, getPreferences(), getTranslation()]);
+  const params = new URLSearchParams(
+    Object.entries(query).filter(([, v]) => typeof v === "string") as [string, string][],
+  );
+  const [page, terms] = await Promise.all([search(params, locale), localizedTaxonomies()]);
+  const catalogEmpty = page.catalogEmpty;
+  const countLabel = locale === "ar"
+    ? (page.count >= 3 && page.count <= 10 ? "مشاريع" : "مشروع")
+    : (page.count === 1 ? "project" : "projects");
   const filterLabels: Record<string,string> = {q:"البحث", business:"مجال النشاط", type:"نوع المشروع", platform:"المنصة", availability:"الإتاحة", technology:"التقنية", demo:"التجربة"};
   const activeFilters = Object.keys(filterLabels).filter(key => params.get(key));
   const withoutFilter = (key: string) => {
@@ -39,12 +48,8 @@ export default async function Catalog({
     <>
       <section className="page-intro catalog-intro">
         <div>
-          <h1>{tr("اختر على أساس احتياجك")}</h1>
-          <p>
-            {tr(
-              "استكشف المميزات الموجودة وافهم ما يحتاج تخصيصًا قبل اختيار المشروع.",
-            )}
-          </p>
+          <h1>{tr("المشاريع")}</h1>
+          <p>{tr("قارن المشاريع حسب احتياجك أو ابحث بالاسم أو الميزة.")}</p>
         </div>
         <Link className="text-link" href="/assistant/">
           {tr("ساعدني في الاختيار")}
@@ -183,12 +188,12 @@ export default async function Catalog({
       <section className="section catalog-results" aria-labelledby="catalog-results-title">
         <div className="results-heading">
           <h2 id="catalog-results-title">
-            {tr(page.count)} {tr("مشروع")}
+            {page.count.toLocaleString(locale)} {countLabel}
           </h2>
         </div>
         <div className="project-grid">
-          {page.results.map((p) => (
-            <ProjectCard key={p.id} project={p} />
+          {page.results.map((p, index) => (
+            <ProjectCard priority={index === 0} key={p.id} project={projectCardData(p)} />
           ))}
           {!page.count && (
             <div className="empty catalog-empty">
@@ -215,6 +220,7 @@ export default async function Catalog({
           </nav>
         )}
       </section>
+      {!hasFilters(query) && <CatalogueDiscovery projects={page.results} />}
     </>
   );
 }

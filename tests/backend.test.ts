@@ -116,13 +116,17 @@ before(async () => {
 after(async () => {
   await pg.close();
 });
-import { featuredCards, projectChoices, projects, search, taxonomies } from "../server/catalog";
+import {
+  featuredCards, projectCardData, projectChoices, projects, publishedProject, search, taxonomies,
+} from "../server/catalog";
 import { saveEnquiry, updateEnquiry, enquiryDetail } from "../server/enquiries";
 import {
   passwordHash,
   verifyPassword,
   requireUser,
   hash,
+  clientFingerprint,
+  throttlePublicRead,
   rateLimit,
 } from "../server/security";
 import { requirementsSchema } from "../server/contracts";
@@ -380,10 +384,9 @@ test("catalog reads imported records and filters real taxonomy slugs", async () 
   assert.ok(rows.length >= 3);
   const result = await search(new URLSearchParams("business=retail"));
   assert.ok(result.results.every((p) => p.business_area.slug === "retail"));
-  assert.equal(
-    (await search(new URLSearchParams("q=unmatched-query-771"))).count,
-    0,
-  );
+  const noMatches = await search(new URLSearchParams("q=unmatched-query-771"));
+  assert.equal(noMatches.count, 0);
+  assert.equal(noMatches.catalogEmpty, false);
 });
 test("home and enquiry listings match published catalogue order and media", async () => {
   const catalogue = await projects();
@@ -398,6 +401,64 @@ test("home and enquiry listings match published catalogue order and media", asyn
     assert.deepEqual(card.features.map((f: Row) => f.id), full.features.map((f: Row) => f.id));
     assert.ok(!("downloads" in card) && !("demos" in card));
   });
+});
+test("featured cards use one query and send only localized previews to the browser", async () => {
+  const query = mock.method(adapter, "query");
+  try {
+    const cards = await featuredCards("en", 6);
+    assert.equal(query.mock.callCount(), 1);
+    const catalogue = await projects();
+    assert.equal(query.mock.callCount(), 3);
+    assert.deepEqual(cards.map(p => p.id), catalogue.slice(0, 6).map(p => p.id));
+    assert.deepEqual(await publishedProject(cards[0].slug), catalogue[0]);
+    assert.ok(JSON.stringify(cards.map(projectCardData)).length < JSON.stringify(cards).length);
+    const card = projectCardData({
+      ...cards[0],
+      description: "a".repeat(238) + "📱 extra",
+      media: [
+        { kind: "video", url: "secret" },
+        { kind: "image", image: "cover.jpg", alt: "Cover", translations: "secret" },
+        { kind: "image", image: "secret" },
+      ],
+      features: [{ implemented: 0, name: "secret" }],
+      translations: "secret",
+      demos: [{ url: "secret" }],
+      downloads: [{ url: "secret" }],
+    });
+    assert.equal(card.description, "a".repeat(238) + "…");
+    assert.equal(card.media.length, 1);
+    assert.equal(card.media[0].image, "cover.jpg");
+    assert.ok(!JSON.stringify(card).includes("secret"));
+  } finally {
+    query.mock.restore();
+  }
+});
+test("media storage reads, ranges and errors stay out of shared caches", async () => {
+  const { GET: media } = await import("../app/media/[...path]/route");
+  const root = process.env.MEDIA_ROOT;
+  const bucket = process.env.SUPABASE_MEDIA_BUCKET;
+  process.env.MEDIA_ROOT = resolve("public/static");
+  delete process.env.SUPABASE_MEDIA_BUCKET;
+  const read = (range?: string, file = "preview-clinic-booking.jpg") => media(
+    new NextRequest("http://127.0.0.1:3000/media/project-cards/" + file, {
+      headers: range ? { range } : {},
+    }),
+    { params: Promise.resolve({ path: ["project-cards", file] }) },
+  );
+  try {
+    const full = await read();
+    const partial = await read("bytes=1-3");
+    const invalid = await read("bytes=-");
+    const missing = await read(undefined, "missing.jpg");
+    const responses = [full, partial, invalid, missing];
+    assert.deepEqual(responses.map(r => r.status), [200, 206, 416, 404]);
+    assert.ok(responses.every(r => r.headers.get("cache-control") === "private, no-store"));
+    assert.deepEqual(await partial.arrayBuffer(), (await full.arrayBuffer()).slice(1, 4));
+  } finally {
+    if (root === undefined) delete process.env.MEDIA_ROOT;
+    else process.env.MEDIA_ROOT = root;
+    if (bucket !== undefined) process.env.SUPABASE_MEDIA_BUCKET = bucket;
+  }
 });
 test("production discovery excludes development fixtures", async () => {
   process.env.DEMAVIO_SHOW_FIXTURES = "false";
@@ -443,6 +504,8 @@ test("drafts cannot be attached to enquiries", async () => {
     p.id,
   );
   try {
+    assert.equal(await publishedProject(p.slug), undefined);
+    assert.ok((await featuredCards("ar", 6)).every(card => card.id !== p.id));
     await assert.rejects(
       async () => await saveEnquiry({ ...payload(), project_ids: [p.id] }),
     );
@@ -495,10 +558,112 @@ test("Django-compatible password verification and session expiry", async () => {
   });
   await assert.rejects(async () => await requireUser("expired-test-token"));
 });
-test("rate limits persist and reject excess requests", async () => {
+test("rate limits persist without counting rejected requests or extending the window", async () => {
   const key = randomUUID();
-  await rateLimit(key, 1);
-  await assert.rejects(async () => await rateLimit(key, 1));
+  await rateLimit(key, 1, 60);
+  const first = await one("SELECT count, expires FROM node_limits WHERE key=?", key);
+  await assert.rejects(() => rateLimit(key, 1, 60), {
+    code: "rate_limit",
+    status: 429,
+  });
+  assert.deepEqual(await one("SELECT count, expires FROM node_limits WHERE key=?", key), first);
+  await run("UPDATE node_limits SET expires=0 WHERE key=?", key);
+  await rateLimit(key, 1, 60);
+  assert.equal((await one("SELECT count FROM node_limits WHERE key=?", key))!.count, 1);
+});
+
+test("fingerprints normalize addresses and ignore arbitrary forwarding prefixes", () => {
+  assert.equal(
+    clientFingerprint(new Headers({ "x-forwarded-for": "192.0.2.2, 192.0.2.1" })),
+    clientFingerprint(new Headers({ "x-real-ip": "192.0.2.1" })),
+  );
+  assert.equal(
+    clientFingerprint(new Headers({ "x-real-ip": "2001:db8::1", "x-forwarded-for": "192.0.2.2" })),
+    clientFingerprint(new Headers({ "x-real-ip": "2001:0DB8:0:0:0:0:0:1" })),
+  );
+  assert.equal(
+    clientFingerprint(new Headers({ "x-forwarded-for": "unknown" })),
+    clientFingerprint(new Headers()),
+  );
+  const previous = process.env.VERCEL;
+  try {
+    process.env.VERCEL = "1";
+    const headers = new Headers({ "x-vercel-forwarded-for": "192.0.2.1", "x-real-ip": "192.0.2.2" });
+    assert.equal(clientFingerprint(headers), hash("ip:192.0.2.1"));
+    delete process.env.VERCEL;
+    assert.equal(clientFingerprint(headers), hash("ip:192.0.2.2"));
+  } finally {
+    if (previous === undefined) delete process.env.VERCEL;
+    else process.env.VERCEL = previous;
+  }
+});
+
+test("public API bursts share a short throttle across reads without blocking health or other visitors", async () => {
+  const headers = new Headers({ "x-real-ip": "192.0.2.10" });
+  const fingerprint = clientFingerprint(headers);
+  for (let i = 0; i < 30; i++) throttlePublicRead(fingerprint);
+  const get = (path: string[], requestHeaders = headers) =>
+    GET(new NextRequest("http://127.0.0.1:3000/api/v1/" + path.join("/"), {
+      headers: requestHeaders,
+    }), { params: Promise.resolve({ path }) });
+  for (const path of [["projects"], ["projects", "demo"], ["taxonomies"], ["configuration"], ["content", "about"]]) {
+    const res = await get(path);
+    assert.equal(res.status, 429);
+    assert.equal(res.headers.get("cache-control"), "no-store");
+    const retry = Number(res.headers.get("retry-after"));
+    assert.ok(retry >= 1 && retry <= 10);
+    assert.equal((await res.json()).error.code, "rate_limit");
+  }
+  assert.equal((await get(["health"])).status, 200);
+  assert.equal((await get(["configuration"], new Headers({ "x-real-ip": "192.0.2.11" }))).status, 200);
+});
+
+test("handoff and normalized enquiry quotas reject excess sends but allow idempotent replays", async () => {
+  const headers = new Headers({
+    "x-real-ip": "192.0.2.12",
+    origin: process.env.PUBLIC_ORIGIN!,
+    "content-type": "application/json",
+  });
+  const post = (path: string[], data: object) =>
+    POST(new NextRequest("http://127.0.0.1:3000/api/v1/" + path.join("/"), {
+      method: "POST", headers, body: JSON.stringify(data),
+    }), { params: Promise.resolve({ path }) });
+  const exhausted = (key: string, count: number) =>
+    run("INSERT INTO node_limits(key,count,expires) VALUES(?,?,?)", key, count, Date.now() + 60_000);
+  await exhausted("assistant:handoff:ip:" + clientFingerprint(headers), 20);
+  const handoff = await post(["assistant", "handoff"], {
+    conversation_id: randomUUID(), token: randomUUID(), summary: "Synthetic test", project_ids: [],
+  });
+  assert.equal(handoff.status, 429);
+  assert.ok(Number(handoff.headers.get("retry-after")) > 0);
+  const data = { ...payload(), email: "Quota@Example.test" };
+  const saved = await saveEnquiry(data);
+  await exhausted("enquiry:" + hash("quota@example.test"), 10);
+  assert.equal((await post(["enquiries"], { ...data, idempotency_key: randomUUID() })).status, 429);
+  const replay = await post(["enquiries"], data);
+  assert.equal(replay.status, 200);
+  assert.equal((await replay.json()).reference, saved.reference);
+  await exhausted("enquiry:" + hash("+963944123456"), 10);
+  assert.equal((await post(["enquiries"], { ...payload(), email: "", phone: "+٩٦٣ (٩٤٤) ١٢٣-٤٥٦" })).status, 429);
+});
+test("demo launch distinguishes temporary unavailability from exhausted quotas", async () => {
+  const { POST: launch } = await import("../app/demos/[id]/launch/route");
+  const headers = new Headers({ "x-real-ip": "192.0.2.13", origin: process.env.PUBLIC_ORIGIN! });
+  const request = () => launch(
+    new NextRequest("http://127.0.0.1:3000/demos/1/launch/", { method: "POST", headers }),
+    { params: Promise.resolve({ id: "1" }) },
+  );
+  await run("INSERT INTO node_limits(key,count,expires) VALUES(?,60,?)",
+    "demo-launch:ip:" + clientFingerprint(headers), Date.now() + 60_000);
+  const blocked = await request();
+  assert.equal(blocked.status, 429);
+  assert.equal(blocked.headers.get("cache-control"), "no-store");
+  assert.ok(Number(blocked.headers.get("retry-after")) > 0);
+  const unavailable = await withTestDatabase({
+    query: async () => { throw new Error("Simulated outage"); },
+  }, request);
+  assert.equal(unavailable.status, 503);
+  assert.equal(unavailable.headers.has("retry-after"), false);
 });
 test("assistant keeps hard constraints and provides a new proposal for no match", async () => {
   const output = await workflow(
@@ -1419,7 +1584,11 @@ test("tracking endpoint is POST-only, origin protected and throttled",async()=>{
   const context={params:Promise.resolve({path:["enquiries","track"]})};
   assert.equal((await POST(request("https://untrusted.example"),context)).status,403);
   for(let i=0;i<10;i++) assert.equal((await POST(request(),context)).status,200);
-  assert.equal((await POST(request(),context)).status,429);
+  const blocked=await POST(request(),context);
+  assert.equal(blocked.status,429);
+  assert.equal(blocked.headers.get("cache-control"),"no-store");
+  const retry=Number(blocked.headers.get("retry-after"));
+  assert.ok(Number.isInteger(retry) && retry>=1 && retry<=300);
 });
 
 test("staff queue filters and oldest sort preserve assignment permissions",async()=>{

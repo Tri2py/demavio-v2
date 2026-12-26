@@ -1,6 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { projects } from "@/server/catalog";
-import { audit, verifyOrigin, rateLimit, clientFingerprint } from "@/server/security";
+import {
+  audit,
+  verifyOrigin,
+  rateLimit,
+  clientFingerprint,
+  ServiceError,
+  serviceErrorHeaders,
+} from "@/server/security";
 import type { Row } from "@/server/db";
 export const runtime = "nodejs";
 export async function POST(
@@ -14,8 +21,16 @@ export async function POST(
   }
   try {
     await rateLimit("demo-launch:ip:" + clientFingerprint(request.headers), 60, 3600);
-  } catch {
-    return new NextResponse("Too many requests", { status: 429 });
+  } catch (error) {
+    if (error instanceof ServiceError && error.status === 429)
+      return new NextResponse(error.message, {
+        status: 429,
+        headers: serviceErrorHeaders(error),
+      });
+    return new NextResponse("Demo temporarily unavailable", {
+      status: 503,
+      headers: { "Cache-Control": "no-store" },
+    });
   }
   const origin = process.env.PUBLIC_ORIGIN || new URL(request.url).origin;
   const { id } = await params;

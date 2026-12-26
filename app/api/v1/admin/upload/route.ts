@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireStaff } from "@/server/auth";
 import { storeUpload } from "@/server/uploads";
-import { ServiceError, rateLimit, audit, verifyOrigin } from "@/server/security";
+import { ServiceError, serviceErrorHeaders, rateLimit, audit, verifyOrigin } from "@/server/security";
 export const runtime = "nodejs";
 export async function POST(request: NextRequest) {
   try {
@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
         : new ServiceError("upload_failed", "تعذر رفع الملف.", 500);
     return NextResponse.json(
       { error: { code: e.code, message: e.message } },
-      { status: e.status },
+      { status: e.status, headers: serviceErrorHeaders(e) },
     );
   }
 }

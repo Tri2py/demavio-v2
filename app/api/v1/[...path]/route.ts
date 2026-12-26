@@ -6,6 +6,7 @@ import { z, ZodError } from "zod";
 import { all, one, run, insert, transaction, now } from "@/server/db";
 import {
   projects,
+  publishedProject,
   search,
   publicProject,
   settings,
@@ -13,7 +14,9 @@ import {
 } from "@/server/catalog";
 import {
   ServiceError,
+  serviceErrorHeaders,
   rateLimit,
+  throttlePublicRead,
   token,
   hash,
   verifyPassword,
@@ -90,7 +93,7 @@ async function handler(
     write = req.method === "POST",
     fp = clientFingerprint(req.headers),
     cookieOptions = sessionCookieOptions(req);
-  const reply = (data: object, status = 200) =>
+  const reply = (data: object, status = 200, headers?: Record<string, string>) =>
     NextResponse.json(
       { ...data, operation_id },
       {
@@ -98,6 +101,7 @@ async function handler(
         headers: {
           "Cache-Control": "no-store",
           "X-Operation-ID": operation_id,
+          ...headers,
         },
       },
     );
@@ -122,6 +126,8 @@ async function handler(
       await one("SELECT 1 AS ok");
       return reply({ status: "ok", runtime: "nodejs" });
     }
+    if (!write && ["configuration", "taxonomies", "projects", "content"].includes(path[0]))
+      throttlePublicRead(fp);
     if (route === "configuration" && !write) {
       const s = await settings();
       return reply({
@@ -163,7 +169,7 @@ terms
       return reply({ ...result, results: result.results.map(publicProject) });
     }
     if (path[0] === "projects" && path.length === 2 && !write) {
-      const p = (await projects()).find((p) => p.slug === path[1]);
+      const p = await publishedProject(path[1]);
       if (!p) throw new ServiceError("not_found", "المشروع غير متاح.", 404);
       return reply({
         project: localizeContent(
@@ -264,12 +270,9 @@ terms
     }
     if (route === "enquiries" && write) {
       const d = body as Record<string, unknown>;
-      const result = await saveEnquiry(body, async () => {
+      const result = await saveEnquiry(body, async ({ email, phone }) => {
         await rateLimit("enquiry:ip:" + fp, 25, 3600);
-        await rateLimit(
-          "enquiry:" + hash(String(d?.email || d?.phone || "anonymous")),
-          10,
-        );
+        await rateLimit("enquiry:" + hash(email.toLowerCase() || phone), 10);
       });
       if (result.created) {
         const staffUser = session ? await currentStaff(session) : null;
@@ -359,10 +362,11 @@ terms
       if (!s.assistant_enabled)
         throw new ServiceError("disabled", "البحث الموجه غير متاح.", 503);
       await rateLimit("assistant:msg:ip:" + fp, 120, 3600);
+      const messageTime = Date.now();
       await rateLimit(
-        "assistant:daily:" + new Date().toISOString().slice(0, 10),
+        "assistant:daily:" + new Date(messageTime).toISOString().slice(0, 10),
         s.assistant_daily_limit,
-        86400,
+        Math.ceil((86_400_000 - (messageTime % 86_400_000)) / 1000),
       );
       const output = await transaction(async () => {
         await run(
@@ -419,6 +423,7 @@ terms
     }
     if (route === "assistant/handoff" && write) {
       const d = handoffSchema.parse(body);
+      await rateLimit("assistant:handoff:ip:" + fp, 20);
       const conversation = await verifyConversation(d.conversation_id, d.token);
       const requirements = requirementsSchema.parse(
         JSON.parse(conversation.requirements),
@@ -729,6 +734,7 @@ terms
       return reply(
         { error: { code: error.code, message: error.message } },
         error.status,
+        serviceErrorHeaders(error),
       );
     console.error(
       "Demavio request failed",

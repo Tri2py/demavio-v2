@@ -25,7 +25,7 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), interest-cohort=(), payment=(), usb=()",
+    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
   },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
@@ -63,6 +63,14 @@ const config: NextConfig = {
       {
         source: "/:path*",
         headers: securityHeaders,
+      },
+      {
+        // Checked-in public images and fonts have stable names across releases.
+        source: "/static/:path*",
+        headers: [{
+          key: "Cache-Control",
+          value: "public, max-age=3600, s-maxage=86400, stale-while-revalidate=3600",
+        }],
       },
     ];
   },

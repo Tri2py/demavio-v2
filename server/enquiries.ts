@@ -10,7 +10,10 @@ import {
   administrator,
   permittedEnquiries,
 } from "./security";
-export async function saveEnquiry(input: unknown, beforeCreate?: () => Promise<void>) {
+export async function saveEnquiry(
+  input: unknown,
+  beforeCreate?: (contact: { email: string; phone: string }) => Promise<void>,
+) {
   const data = enquirySchema.parse(input),
     { idempotency_key, ...payload } = data;
   const digest = hash(JSON.stringify(payload));
@@ -32,7 +35,7 @@ export async function saveEnquiry(input: unknown, beforeCreate?: () => Promise<v
         );
       return { reference: existing.reference, created: false, persisted: true };
     }
-    await beforeCreate?.();
+    await beforeCreate?.({ email: data.email, phone: data.phone });
     const catalog = await projects();
     const selected = data.project_ids.map((id) =>
       catalog.find((p) => p.id === id),

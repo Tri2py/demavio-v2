@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { requireStaff } from "@/server/auth";
-import { ServiceError, rateLimit, verifyOrigin } from "@/server/security";
+import { ServiceError, serviceErrorHeaders, rateLimit, verifyOrigin } from "@/server/security";
 import {
   getTelegramAdminStatus,
   sendTelegramTestNotification,
@@ -14,7 +14,8 @@ export async function GET(req: NextRequest) {
   const operation_id = randomUUID();
   try {
     const session = req.cookies.get("demavio_session")?.value;
-    await requireStaff(session, ["administrator"]);
+    const user = await requireStaff(session, ["administrator"]);
+    await rateLimit("telegram:status:" + user.id, 30, 60);
     const status = await getTelegramAdminStatus(true);
     return NextResponse.json(
       { telegram: status, operation_id },
@@ -24,7 +25,7 @@ export async function GET(req: NextRequest) {
     if (err instanceof ServiceError) {
       return NextResponse.json(
         { error: { code: err.code, message: err.message }, operation_id },
-        { status: err.status },
+        { status: err.status, headers: serviceErrorHeaders(err) },
       );
     }
     return NextResponse.json(
@@ -51,7 +52,7 @@ export async function POST(req: NextRequest) {
     if (err instanceof ServiceError) {
       return NextResponse.json(
         { error: { code: err.code, message: err.message }, operation_id },
-        { status: err.status },
+        { status: err.status, headers: serviceErrorHeaders(err) },
       );
     }
     return NextResponse.json(

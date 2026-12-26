@@ -4,17 +4,15 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { settings } from "@/server/catalog";
 import { getPreferences, getTranslation } from "@/server/preferences";
+import { siteOrigin } from "@/server/seo";
 import { PreferencesProvider } from "@/components/Preferences";
 import "../assets/tokens.css";
 import "../assets/app.css";
 import "../assets/motion.css";
-import "../assets/home.css";
 import "../assets/brand.css";
-import "../assets/studio.css";
 import "../assets/mobile.css";
 import "../assets/sections.css";
-import "@fontsource-variable/dm-sans";
-import "@fontsource-variable/noto-sans-arabic";
+import localFont from "next/font/local";
 import "../assets/typography.css";
 import "../assets/navigation.css";
 import "../assets/footer.css";
@@ -24,6 +22,17 @@ import "../assets/refinement.css";
 import "../assets/interface.css";
 import "../assets/redesign.css";
 import "../assets/studio-ui.css";
+
+// Preload only the two variable faces used above the fold.
+const latin = localFont({
+  src: "../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2",
+  variable: "--dm-latin", weight: "100 1000", display: "swap", adjustFontFallback: false,
+});
+const arabic = localFont({
+  src: "../node_modules/@fontsource-variable/noto-sans-arabic/files/noto-sans-arabic-arabic-wght-normal.woff2",
+  variable: "--dm-arabic", weight: "100 900", display: "swap", adjustFontFallback: false,
+});
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const viewport: Viewport = {
@@ -34,24 +43,18 @@ export const viewport: Viewport = {
     { media: "(prefers-color-scheme: light)", color: "#f3f8fc" },
   ],
 };
-export async function generateMetadata(): Promise<Metadata> {
-  const tr = await getTranslation();
-  return {
-    title: {
-      default: "Demavio",
-      template: "%s | Demavio",
-    },
-    description: tr(
-      "استكشف المشاريع والتجارب، وصف احتياجك وراجع طلب التواصل مع الفريق.",
-    ),
-    icons: {
-      icon: [
-        { url: "/static/favicon.svg", type: "image/svg+xml" },
-        { url: "/static/demavio-brand-mark.png", type: "image/png" },
-      ],
-    },
-  };
-}
+export const metadata: Metadata = {
+  metadataBase: new URL(siteOrigin),
+  title: { default: "Demavio", template: "%s | Demavio" },
+  // Only our public landing, catalogue and approved content pages opt in.
+  robots: { index: false, follow: false },
+  icons: {
+    icon: [
+      { url: "/static/favicon.svg", type: "image/svg+xml" },
+      { url: "/static/demavio-mark-256.webp", type: "image/webp" },
+    ],
+  },
+};
 export default async function RootLayout({
   children,
 }: {
@@ -60,6 +63,7 @@ export default async function RootLayout({
   const [site, { locale, theme }, tr] = await Promise.all([settings(), getPreferences(), getTranslation()]);
   return (
     <html
+      className={`${latin.variable} ${arabic.variable}`}
       lang={locale}
       dir={locale === "ar" ? "rtl" : "ltr"}
       data-theme={theme}
