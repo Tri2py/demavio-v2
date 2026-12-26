@@ -1,0 +1,198 @@
+/* Keep each introduction aligned with the form or conversation below it. */
+#main:has(> :is(.contact-layout, .contact-saved, .tracking-layout, .assistant-intro)) {
+  --task-width: 65rem;
+  --field-gap: .9rem;
+  --task-heading: clamp(1.08rem, 1rem + .32vw, 1.25rem);
+}
+#main:has(> .tracking-layout) { --task-width: 59rem; }
+#main:has(> :is(.assistant-intro, .contact-saved)) { --task-width: 48rem; }
+
+#main:has(> :is(.contact-layout, .contact-saved, .tracking-layout, .assistant-intro)) > .page-intro,
+#main > :is(.contact-layout, .contact-saved, .tracking-layout, .assistant-layout-single) {
+  max-inline-size: var(--task-width);
+  margin-inline: auto;
+}
+#main:has(> :is(.contact-layout, .contact-saved, .tracking-layout, .assistant-intro)) > .page-intro {
+  padding-block: clamp(1.2rem, 3.2vw, 2.5rem) 0;
+  margin-block-end: clamp(1rem, 2.2vw, 1.55rem);
+}
+#main:has(> :is(.contact-layout, .contact-saved, .tracking-layout, .assistant-intro)) > .page-intro h1 {
+  max-inline-size: none;
+  font-size: clamp(1.42rem, 1.1rem + 1.45vw, 2.2rem);
+  line-height: 1.38;
+  margin: 0;
+  text-wrap: balance;
+}
+#main:has(> :is(.contact-layout, .contact-saved, .tracking-layout, .assistant-intro)) > .page-intro p {
+  max-inline-size: 66ch;
+  font-size: clamp(.94rem, .9rem + .15vw, 1rem);
+  line-height: 1.7;
+  margin-block: .4rem 0;
+  text-wrap: pretty;
+}
+#main .assistant-intro {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 .75rem;
+}
+#main .assistant-intro p { grid-column: 1 / -1; }
+#main .assistant-intro .text-link {
+  grid-area: 1 / 2;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  font-size: .9rem;
+}
+
+#main > :is(.contact-layout, .tracking-layout, .assistant-layout-single) {
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  margin-block-end: clamp(1.5rem, 4vw, 3.25rem);
+}
+/* One conversation column even when the generic assistant layout has a sidebar. */
+#main > .assistant-layout-single { grid-template-columns: minmax(0, 1fr); }
+#main :is(.contact-layout, .tracking-layout, .assistant-layout-single) > :is(.form-panel, .site-guide),
+#main .contact-saved {
+  min-inline-size: 0;
+  padding: clamp(1rem, 2.2vw, 1.65rem);
+  border-radius: .9rem;
+}
+#main :is(.contact-layout, .tracking-layout, .assistant-layout-single, .contact-saved) h2 {
+  max-inline-size: none;
+  font-size: var(--task-heading);
+  line-height: 1.5;
+  margin: 0 0 .65rem;
+}
+#main :is(.tracking-layout, .contact-layout) > aside {
+  padding: .85rem 0 0;
+  border: 0;
+  border-block-start: var(--studio-rule);
+  border-radius: 0;
+  background: none;
+  min-inline-size: 0;
+}
+#main :is(.tracking-layout, .contact-layout) > aside :is(ol, p, li),
+#main :is(.site-guide-answer, .contact-saved, .form-section-heading) p {
+  font-size: .94rem;
+  line-height: 1.7;
+  margin: .45rem 0 0;
+  text-wrap: pretty;
+}
+#main :is(.tracking-layout, .contact-layout) > aside p { color: var(--ui-muted); }
+#main .contact-layout .intake-aside p { margin-top: .85rem; padding-top: .85rem; }
+
+/* Keep inputs at 16px for mobile focus, and compress the space around them. */
+#main :is(.intake-panel .form-grid, .tracking-layout form) { gap: var(--field-gap); }
+#main :is(.intake-panel .form-grid, .tracking-layout form) > label:not(.check) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .3rem;
+  min-width: 0;
+}
+#main :is(.intake-panel, .tracking-layout, .site-guide) label:not(.check) {
+  font-size: .93rem;
+  font-weight: 550;
+  line-height: 1.55;
+}
+#main :is(.intake-panel, .tracking-layout, .site-guide) :is(input:not([type="checkbox"]), select, textarea) {
+  font-size: 1rem;
+  line-height: 1.55;
+  min-block-size: 46px;
+  padding: .55rem .75rem;
+  border-radius: .6rem;
+  min-inline-size: 0;
+}
+#main .intake-panel textarea { min-height: 5.75rem; }
+#main :is(.intake-panel, .tracking-layout) .field-help {
+  margin: -.35rem 0 0;
+  font-size: .875rem;
+  line-height: 1.6;
+}
+#main :is(.intake-panel, .site-guide) .check {
+  gap: .65rem;
+  line-height: 1.65;
+  min-height: 44px;
+  font-size: .88rem;
+}
+#main :is(.intake-panel, .tracking-layout, .site-guide, .contact-saved) :is(button[type="submit"], .actions button, .button) {
+  min-height: 46px;
+  padding: .65rem 1.15rem;
+  font-size: .94rem;
+  line-height: 1.55;
+  border-radius: .65rem;
+}
+
+/* Compact three-step progress without removing the current step or its label. */
+#main :is(.intake-panel, .contact-saved) .flow-steps {
+  gap: .55rem;
+  margin-bottom: 1.25rem;
+}
+#main :is(.intake-panel, .contact-saved) .flow-steps li {
+  flex-direction: row;
+  align-items: baseline;
+  padding-block-start: .6rem;
+  gap: .4rem;
+  font-size: .82rem;
+  line-height: 1.5;
+}
+#main :is(.intake-panel, .contact-saved) .flow-steps li .flow-step-number {
+  inline-size: auto;
+  block-size: auto;
+  background: none;
+  color: inherit;
+  font-weight: 700;
+}
+#main :is(.intake-panel, .contact-saved) .flow-steps li[aria-current="step"] {
+  font-weight: 650;
+  color: var(--studio-blue);
+}
+#main .intake-panel .form-section-heading { margin-bottom: 1rem; }
+#main .intake-panel .form-section-heading h2 { margin-bottom: 0; }
+#main .intake-panel .optional-intake { padding-block: 0; }
+#main .intake-panel .optional-intake + .optional-intake { margin-top: calc(-1 * var(--field-gap)); }
+#main .intake-panel :is(.intake-next, .actions) { margin-top: 1rem; }
+#main :is(.tracking-layout, .intake-panel) .review-details { margin-block: .8rem; }
+#main :is(.tracking-layout, .intake-panel) .review-details > div {
+  min-width: 0;
+  padding-block: .65rem;
+  line-height: 1.65;
+  font-size: .94rem;
+  overflow-wrap: anywhere;
+}
+
+#main .site-guide .assistant-composer { gap: .6rem; }
+#main .site-guide .assistant-composer textarea { min-height: 5rem; }
+#main .site-guide .assistant-starters-list { margin-block: .5rem 1rem; }
+#main .site-guide .assistant-starter-chip {
+  border-radius: .6rem;
+  padding: .5rem .8rem;
+  font-size: .88rem;
+  line-height: 1.5;
+  text-align: start;
+}
+#main .site-guide :is(.site-guide-question, .site-guide-answer) {
+  font-size: .94rem;
+  line-height: 1.7;
+  padding: .6rem .85rem;
+}
+#main .site-guide .site-guide-answer p { margin: 0; }
+#main .site-guide .site-guide-answer a { min-height: 44px; display: inline-flex; align-items: center; }
+
+@media (max-width: 640px) {
+  #main :is(.contact-layout, .tracking-layout, .assistant-layout-single) > :is(.form-panel, .site-guide) {
+    padding: 1rem 0 0;
+    border: 0;
+    border-block-start: var(--studio-rule);
+    border-radius: 0;
+    background: none;
+  }
+  #main :is(.intake-panel, .contact-saved) .flow-steps li {
+    flex-direction: column;
+    gap: .1rem;
+    font-size: .78rem;
+    overflow-wrap: anywhere;
+  }
+  #main .contact-layout .intake-panel { border-top: 0; padding-top: 0; }
+  #main .site-guide .assistant-starters-list { display: grid; gap: .5rem; }
+  #main .site-guide .assistant-starter-chip { width: 100%; justify-content: start; }
+}

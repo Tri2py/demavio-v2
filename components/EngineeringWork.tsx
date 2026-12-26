@@ -19,31 +19,29 @@ const work = [
 
 export function EngineeringWork({ tr }: { tr: (key: string) => string }) {
   return (
-    <>
-      <div className="studio-method">
-        <section id="about" aria-labelledby="team-title">
-          <h2 id="team-title">{tr("فريق ديمافيو")}</h2>
-          <h3>{tr("فريق هندسي واحد من أول فكرة للإطلاق")}</h3>
-          <p>{tr("بتحكي مباشرة مع المهندسين اللي بيصمّموا ويبرمجوا منتجك ويتابعوه بعد الإطلاق.")}</p>
-        </section>
-        <section id="process" aria-labelledby="process-title">
-          <h2 id="process-title">{tr("طريقة الشغل")}</h2>
-          <ol>
-            {process.map(([title, description], index) => (
-              <li key={title}>
-                <details open={index === 0}>
-                  <summary>
-                    <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-                    {tr(title)}
-                    <DisclosureLabel />
-                  </summary>
-                  <p>{tr(description)}</p>
-                </details>
-              </li>
-            ))}
-          </ol>
-        </section>
-      </div>
+    <div className="studio-method">
+      <section id="about" aria-labelledby="team-title">
+        <h2 id="team-title">{tr("فريق ديمافيو")}</h2>
+        <h3>{tr("فريق هندسي واحد من أول فكرة للإطلاق")}</h3>
+        <p>{tr("بتحكي مباشرة مع المهندسين اللي بيصمّموا ويبرمجوا منتجك ويتابعوه بعد الإطلاق.")}</p>
+      </section>
+      <section id="process" aria-labelledby="process-title">
+        <h2 id="process-title">{tr("طريقة الشغل")}</h2>
+        <ol>
+          {process.map(([title, description], index) => (
+            <li key={title}>
+              <details open={index === 0}>
+                <summary>
+                  <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                  {tr(title)}
+                  <DisclosureLabel />
+                </summary>
+                <p>{tr(description)}</p>
+              </details>
+            </li>
+          ))}
+        </ol>
+      </section>
       <section id="work" className="studio-work" aria-labelledby="work-title">
         <h2 id="work-title">{tr("من أعمالنا")}</h2>
         <div>
@@ -55,6 +53,6 @@ export function EngineeringWork({ tr }: { tr: (key: string) => string }) {
           ))}
         </div>
       </section>
-    </>
+    </div>
   );
 }

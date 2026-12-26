@@ -173,15 +173,17 @@ function projectRequest(p: Row) {
   return `/contact/?project=${p.id}&kind=${kind}`;
 }
 
-export function ProjectLinks({ project: p }: { project: Row }) {
+export function ProjectLinks({ project: p, compact = false }: { project: Row; compact?: boolean }) {
   const tr = useTranslation();
+  const explore = tr(compact ? "التفاصيل" : "اكتشف المشروع");
+  const enquire = tr(compact ? "تواصل معنا" : "ناقش احتياجك");
   return (
     <div className="portfolio-links">
-      <Link className="button" prefetch={false} href={p.url} aria-label={tr("اكتشف المشروع") + " — " + tr(p.name)}>
-        {tr("اكتشف المشروع")}
+      <Link className="button" prefetch={false} href={p.url} aria-label={explore + " — " + tr(p.name)}>
+        {explore}
       </Link>
-      <Link className="studio-link" prefetch={false} href={projectRequest(p)} aria-label={tr("ناقش احتياجك") + " — " + tr(p.name)}>
-        {tr("ناقش احتياجك")}
+      <Link className="studio-link" prefetch={false} href={projectRequest(p)} aria-label={enquire + " — " + tr(p.name)}>
+        {enquire}
       </Link>
     </div>
   );
@@ -196,8 +198,8 @@ export function ProjectCard({ project: p, priority = false }: { project: Row; pr
         <h3><Link href={p.url} prefetch={false}>{tr(p.name)}</Link></h3>
         <p>{tr(p.description || p.problem)}</p>
         {!!p.fixture && <p className="fixture-label">{tr("مثال تطوير — ليس عرضًا تجاريًا")}</p>}
-        <ProjectLinks project={p} />
       </div>
+      <ProjectLinks project={p} compact />
     </article>
   );
 }

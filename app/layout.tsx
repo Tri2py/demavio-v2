@@ -22,6 +22,7 @@ import "../assets/refinement.css";
 import "../assets/interface.css";
 import "../assets/redesign.css";
 import "../assets/studio-ui.css";
+import "../assets/task-pages.css";
 
 // Preload only the two variable faces used above the fold.
 const latin = localFont({
