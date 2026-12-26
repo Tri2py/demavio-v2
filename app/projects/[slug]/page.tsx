@@ -119,12 +119,20 @@ export default async function Detail({
           <h2>{tr("القيود والمتطلبات")}</h2>
           <p className="plain-copy">{tr(p.limitations)}</p>
           <p>{tr(p.operating_requirements)}</p>
-          <h3>{tr("المنصات")}</h3>
-          <p>{p.platforms.map((t: Row) => tr(t.name)).join(separator)}</p>
-          <h3>{tr("التقنيات")}</h3>
-          <p>{p.technologies.map((t: Row) => tr(t.name)).join(separator)}</p>
-          <h3>{tr("الأدوار")}</h3>
-          <p>{tr(p.roles)}</p>
+          <dl className="project-specs">
+            <div>
+              <dt>{tr("المنصات")}</dt>
+              <dd>{p.platforms.map((t: Row) => tr(t.name)).join(separator)}</dd>
+            </div>
+            <div>
+              <dt>{tr("التقنيات")}</dt>
+              <dd>{p.technologies.map((t: Row) => tr(t.name)).join(separator)}</dd>
+            </div>
+            <div>
+              <dt>{tr("الأدوار")}</dt>
+              <dd>{tr(p.roles)}</dd>
+            </div>
+          </dl>
         </section>
         {p.media
           .filter((m: Row) => m.kind === "video")
