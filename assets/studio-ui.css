@@ -1,5 +1,6 @@
 /* Shared public layout and controls */
 :root {
+  --studio-header-height: 72px;
   --studio-space: clamp(2.75rem, 1.4rem + 4vw, 5.5rem);
   --studio-gutter: clamp(1.125rem, 4vw, 4rem);
   --studio-rule: 1px solid var(--ui-border);
@@ -42,7 +43,7 @@ html .demavio-header .preference-button, html .demavio-header .nav-toggle {
 .demavio-header .nav-toggle[aria-expanded="true"]::before,
 .demavio-header .nav-toggle[aria-expanded="true"]::after { content: none; }
 .demavio-header .nav-links a:not(.button) { min-height: 44px; }
-.demavio-header .header-inner { min-height: 72px; }
+.demavio-header .header-inner { min-height: var(--studio-header-height); }
 .demavio-header .brand-mark { width: 40px; height: 40px; }
 .demavio-header .brand-wordmark { font-size: 1.35rem; }
 .demavio-header .nav-contact { min-height: 44px !important; }
@@ -160,6 +161,34 @@ html[lang="en"] #hero-title { letter-spacing: -.045em; line-height: 1.09; }
   width: auto;
 }
 #home .intro-actions .button { min-width: 10rem; }
+@media (min-width: 901px) {
+  #home .intro-statement {
+    /* The header stays in flow and has a 1px bottom border. */
+    min-height: calc(100vh - var(--studio-header-height) - 1px);
+    min-height: calc(100dvh - var(--studio-header-height) - 1px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-block: clamp(1rem, 4vh, 3.5rem);
+  }
+  #home .intro-statement img {
+    width: clamp(4.5rem, 15vh, 10rem);
+    margin-bottom: clamp(.75rem, 2.5vh, 1.75rem);
+  }
+  #hero-title { font-size: clamp(2.65rem, min(6vw, 9vh), 5.75rem); }
+  #hero-title span { display: block; }
+  #home .intro-statement p {
+    font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+    max-width: 33em;
+    margin-block: clamp(.8rem, 2.5vh, 1.75rem) clamp(1.2rem, 3.5vh, 2.5rem);
+  }
+  #home .intro-actions .button {
+    min-width: 11rem;
+    min-height: 54px;
+    font-size: 1.05rem;
+  }
+}
 #main #projects { max-width: 76rem; margin-inline: auto; scroll-margin-block-start: 4.75rem; }
 #projects .studio-row { margin-bottom: 1.05rem; }
 #projects .studio-row h2 { font-size: clamp(1.35rem, 2.1vw, 1.9rem); }
