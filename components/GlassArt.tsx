@@ -17,8 +17,8 @@ export function GlassArt({ name, priority = false, sizes }: { name: GlassName; p
   return (
     <img
       className="glass-art"
-      src={`/static/glass/${name}.webp`}
-      srcSet={`/static/glass/${name}-560.webp 560w, /static/glass/${name}.webp ${width}w`}
+      src={`/static/liquid/${name}.webp`}
+      srcSet={`/static/liquid/${name}-560.webp 560w, /static/liquid/${name}.webp ${width}w`}
       sizes={sizes}
       width={width}
       height={height}
@@ -33,6 +33,6 @@ export function GlassArt({ name, priority = false, sizes }: { name: GlassName; p
 /** 3D glass icon in the social carousel style. Decorative: always pair it with a visible title. */
 export function GlassIcon({ name }: { name: GlassIconName }) {
   return (
-    <img className="glass-icon" src={`/static/glass/icons/${name}.webp`} width={320} height={320} alt="" loading="lazy" decoding="async" />
+    <img className="glass-icon" src={`/static/liquid/icons/${name}.webp`} width={320} height={320} alt="" loading="lazy" decoding="async" />
   );
 }

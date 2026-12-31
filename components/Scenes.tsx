@@ -16,8 +16,8 @@ export function SceneArt({
 }) {
   return (
     <img
-      src={`/static/art/${name}.webp`}
-      srcSet={`/static/art/${name}-720.webp 720w, /static/art/${name}.webp 1080w`}
+      src={`/static/liquid/scenes/${name}.webp`}
+      srcSet={`/static/liquid/scenes/${name}-720.webp 720w, /static/liquid/scenes/${name}.webp 1080w`}
       sizes={sizes}
       width={1080}
       height={height}

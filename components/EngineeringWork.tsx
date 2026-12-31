@@ -26,10 +26,6 @@ export function EngineeringWork({ tr }: { tr: (key: string) => string }) {
       </section>
       <section id="process" className="process" aria-labelledby="process-title">
         <h2 id="process-title">{tr("طريقة الشغل")}</h2>
-        <div className="process-track">
-          <svg className="process-wave" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 6.500C7 5.500 13 4.600 20 4S33 3 40 3S53 3.500 60 4.500S73 6.300 80 7" />
-          </svg>
         <ol>
           {process.map(([icon, title, description]) => (
             <li key={title}>
@@ -39,7 +35,6 @@ export function EngineeringWork({ tr }: { tr: (key: string) => string }) {
             </li>
           ))}
         </ol>
-        </div>
       </section>
       <section id="work" className="work" aria-labelledby="work-title">
         <h2 id="work-title">{tr("من أعمالنا")}</h2>

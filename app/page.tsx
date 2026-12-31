@@ -42,16 +42,19 @@ export default async function Home() {
     <>
       <section id="home" className="hero bleed on-dark" aria-labelledby="hero-title">
         <div className="wrap">
-          <h1 id="hero-title">{tr("شو بتعمل")} <span>{tr("ديمافيو؟")}</span></h1>
-          <div className="hero-art">
-            <GlassArt name="mark" priority sizes="(min-width: 62rem) 46vw, 80vw" />
-          </div>
           <div className="hero-copy">
+            <h1 id="hero-title">{tr("شو بتعمل")} <span>{tr("ديمافيو؟")}</span></h1>
             <p>{tr("مواقع وتطبيقات وأنظمة على قياس شغلك.")}</p>
             <div className="hero-actions">
               <Link className="button" href="/contact/">{tr("احكيلنا عن مشروعك")}</Link>
               <a className="button secondary" href="#services">{tr("استكشف خدماتنا")}</a>
             </div>
+          </div>
+          <div className="hero-art">
+            <GlassArt name="mark" priority sizes="(min-width: 62rem) 32vw, 60vw" />
+            <GlassArt name="bubbles" sizes="14rem" />
+            <GlassArt name="phone" sizes="10rem" />
+            <GlassArt name="bag" sizes="12rem" />
           </div>
         </div>
       </section>
