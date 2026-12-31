@@ -4,6 +4,7 @@ import Link from "next/link";
 import { search, projectCardData, availability } from "@/server/catalog";
 import { pageMetadata } from "@/server/seo";
 import { CatalogueDiscovery } from "@/components/Discovery";
+import { PageHero } from "@/components/PageHero";
 import { ProjectCard } from "@/components/Projects";
 
 type CatalogProps = {
@@ -46,15 +47,15 @@ export default async function Catalog({ searchParams }: CatalogProps) {
   };
   return (
     <>
-      <section className="page-intro catalog-intro">
-        <div>
-          <h1>{tr("المشاريع")}</h1>
-          <p>{tr("قارن المشاريع حسب احتياجك أو ابحث بالاسم أو الميزة.")}</p>
-        </div>
+      <PageHero
+        title={tr("المشاريع")}
+        lead={tr("قارن المشاريع حسب احتياجك أو ابحث بالاسم أو الميزة.")}
+        art="app"
+      >
         <Link className="text-link" href="/assistant/">
           {tr("ساعدني في الاختيار")}
         </Link>
-      </section>
+      </PageHero>
       <form className="catalog-search-bar" action="/projects/" method="get" role="search">
         {["business", "type", "platform", "availability", "technology", "demo", "sort"].map(
           (k) => params.get(k) ? <input key={k} type="hidden" name={k} value={params.get(k)!} /> : null,

@@ -1,10 +1,12 @@
-import Image from "next/image";
+import Link from "next/link";
 import { Suspense } from "react";
 import { getPreferences, getTranslation } from "@/server/preferences";
 import { featuredCards, projectCardData } from "@/server/catalog";
 import { all } from "@/server/db";
 import { HomeDiscovery } from "@/components/Discovery";
 import { HomeSections } from "@/components/HomeSections";
+import { Panorama } from "@/components/Panorama";
+import { SceneArt } from "@/components/Scenes";
 import { ProjectShowcase } from "@/components/ProjectShowcase";
 import { ServicesOverview } from "@/components/ServicesOverview";
 import { EngineeringWork } from "@/components/EngineeringWork";
@@ -33,39 +35,32 @@ async function Testimonials() {
 }
 
 export default async function Home() {
-  const [tr, items] = await Promise.all([
-    getTranslation(),
-    getPreferences().then(({ locale }) => featuredCards(locale, 6)),
-  ]);
+  const [tr, { locale }] = await Promise.all([getTranslation(), getPreferences()]);
+  const items = await featuredCards(locale, 6);
 
   return (
     <>
-      <section id="home" aria-labelledby="hero-title">
-        <div className="intro-statement">
-          <Image
-            src="/static/demavio-mark-256.webp"
-            alt=""
-            width={88}
-            height={88}
-            unoptimized
-            loading="eager"
-          />
-          <h1 id="hero-title">
-            {tr("نصمّم ونبني ونشغّل")}{" "}
-            <span>{tr("منتجاتك الرقمية")}</span>
-          </h1>
-          <p>{tr("فريق هندسي واحد لتطبيقات الويب والموبايل، والأنظمة الخلفية، وتخصيص الأنظمة الجاهزة.")}</p>
-          <div className="intro-actions">
-            <a className="button" href="#services">{tr("استكشف خدماتنا")}</a>
-            <a className="button secondary" href={items.length ? "#projects" : "/projects/"}>{tr("المشاريع")}</a>
+      <section id="home" className="hero bleed on-dark" aria-labelledby="hero-title">
+        <div className="wrap">
+          <h1 id="hero-title">{tr("شو بتعمل")} <span>{tr("ديمافيو؟")}</span></h1>
+          <div className="hero-art">
+            <SceneArt name="mark" height={630} priority sizes="(min-width: 62rem) 64vw, 100vw" />
+          </div>
+          <div className="hero-copy">
+            <p>{tr("مواقع وتطبيقات وأنظمة على قياس شغلك.")}</p>
+            <div className="hero-actions">
+              <Link className="button" href="/contact/">{tr("احكيلنا عن مشروعك")}</Link>
+              <a className="button secondary" href="#services">{tr("استكشف خدماتنا")}</a>
+            </div>
           </div>
         </div>
-        {items.length > 0 && <ProjectShowcase projects={items.map(projectCardData)} />}
       </section>
+      <Panorama tr={tr} locale={locale} />
+      {items.length > 0 && <ProjectShowcase projects={items.map(projectCardData)} />}
       <ServicesOverview home />
       <EngineeringWork tr={tr} />
-      <HomeSections />
       <Suspense fallback={null}><Testimonials /></Suspense>
+      <HomeSections />
       <HomeDiscovery />
     </>
   );

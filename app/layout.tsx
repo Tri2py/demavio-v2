@@ -6,23 +6,8 @@ import { settings } from "@/server/catalog";
 import { getPreferences, getTranslation } from "@/server/preferences";
 import { siteOrigin } from "@/server/seo";
 import { PreferencesProvider } from "@/components/Preferences";
-import "../assets/tokens.css";
-import "../assets/app.css";
-import "../assets/motion.css";
-import "../assets/brand.css";
-import "../assets/mobile.css";
-import "../assets/sections.css";
 import localFont from "next/font/local";
-import "../assets/typography.css";
-import "../assets/navigation.css";
-import "../assets/footer.css";
-import "../assets/palette.css";
-import "./migration.css";
-import "../assets/refinement.css";
-import "../assets/interface.css";
-import "../assets/redesign.css";
-import "../assets/studio-ui.css";
-import "../assets/task-pages.css";
+import "../assets/demavio.css";
 
 // Preload only the two variable faces used above the fold.
 const latin = localFont({
@@ -40,8 +25,8 @@ export const viewport: Viewport = {
   colorScheme: "dark light",
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#07111a" },
-    { media: "(prefers-color-scheme: light)", color: "#f3f8fc" },
+    { media: "(prefers-color-scheme: dark)", color: "#030d19" },
+    { media: "(prefers-color-scheme: light)", color: "#030d19" },
   ],
 };
 export const metadata: Metadata = {

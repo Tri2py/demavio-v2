@@ -3,6 +3,7 @@ import { localizeContent } from "@/server/content";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { one } from "@/server/db";
+import { PageHero } from "@/components/PageHero";
 import { ServicesOverview } from "@/components/ServicesOverview";
 import { ServicesDiscovery } from "@/components/Discovery";
 import { pageMetadata } from "@/server/seo";
@@ -74,6 +75,17 @@ export default async function Content({ params }: { params: Promise<{ slug: stri
   if (slug === "services") {
     return (
       <>
+        <PageHero
+          title={tr("خدماتنا الهندسية")}
+          lead={tr("نصمّم ونطوّر مواقع وتطبيقات وأنظمة تناسب عملك، ونرافق فريقك من الفكرة إلى الإطلاق والصيانة.")}
+          art="mark"
+        >
+          <nav className="hero-links" aria-label={tr("تعرّف على ديمافيو")}>
+            <Link href="/#about">{tr("فريقنا")}</Link>
+            <Link href="/#process">{tr("طريقة الشغل")}</Link>
+            <Link href="/#work">{tr("أعمالنا")}</Link>
+          </nav>
+        </PageHero>
         <ServicesOverview />
 
         <section id="about" className="services-about-band" aria-labelledby="about-merged-title">
@@ -151,12 +163,7 @@ export default async function Content({ params }: { params: Promise<{ slug: stri
 
   return (
     <>
-      <section className="page-intro supporting-intro">
-        <Link className="back-link" href="/">
-          <span>{tr("الرئيسية")}</span>
-        </Link>
-        <h1>{tr(approved ? page.title : pages[slug].title)}</h1>
-      </section>
+      <PageHero title={tr(approved ? page.title : pages[slug].title)} />
       <div className="content-layout supporting-layout">
         <article className="reading-panel prose">
           {visible ? (

@@ -3,6 +3,7 @@ import { projectChoices } from "@/server/catalog";
 import { cookies } from "next/headers";
 import { one } from "@/server/db";
 import { hash } from "@/server/security";
+import { PageHero } from "@/components/PageHero";
 import { ContactForm } from "@/components/ContactForm";
 import { services } from "@/components/services";
 export async function generateMetadata() {
@@ -41,14 +42,11 @@ export default async function Contact({
   }
   return (
     <>
-      <section className="page-intro">
-        <h1>{service ? `${tr("طلب خدمة")} — ${tr(service.title)}` : tr("لنراجع احتياجك معًا")}</h1>
-        <p>
-          {tr(
-            "جهّز طلبك، راجعه، ثم أكد حفظه. الاتفاق والتفاصيل مع الفريق مباشرةً.",
-          )}
-        </p>
-      </section>
+      <PageHero
+        title={service ? `${tr("طلب خدمة")} — ${tr(service.title)}` : tr("لنراجع احتياجك معًا")}
+        lead={tr("جهّز طلبك، راجعه، ثم أكد حفظه. الاتفاق والتفاصيل مع الفريق مباشرةً.")}
+        art="chat"
+      />
       <ContactForm
         projects={await projectChoices((await getPreferences()).locale)}
         initial={{

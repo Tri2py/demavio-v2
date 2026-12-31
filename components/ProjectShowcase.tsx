@@ -48,10 +48,10 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
   }
 
   return (
-    <section id="projects" aria-labelledby="home-projects-title" onKeyDown={keySelect}>
-      <div className="studio-row">
+    <section id="projects" className="showcase" aria-labelledby="home-projects-title" onKeyDown={keySelect}>
+      <div className="section-row">
         <h2 id="home-projects-title">{tr("مشاريع مختارة")}</h2>
-        <Link className="studio-link" href="/projects/">{tr("كل المشاريع")}</Link>
+        <Link className="text-link" href="/projects/">{tr("كل المشاريع")}</Link>
       </div>
       <span className="visually-hidden" role="status" aria-atomic="true">
         {number(index + 1)} / {number(count)} — {tr(projects[index].name)}

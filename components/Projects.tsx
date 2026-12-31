@@ -182,7 +182,7 @@ export function ProjectLinks({ project: p, compact = false }: { project: Row; co
       <Link className="button" prefetch={false} href={p.url} aria-label={explore + " — " + tr(p.name)}>
         {explore}
       </Link>
-      <Link className="studio-link" prefetch={false} href={projectRequest(p)} aria-label={enquire + " — " + tr(p.name)}>
+      <Link className="text-link" prefetch={false} href={projectRequest(p)} aria-label={enquire + " — " + tr(p.name)}>
         {enquire}
       </Link>
     </div>

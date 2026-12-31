@@ -6,6 +6,8 @@ import { translator } from "./translations";
 export const siteOrigin = "https://demavio-v2.vercel.app";
 export const brandImage = siteOrigin + "/static/demavio-brand-mark.png";
 
+const shareImage = siteOrigin + "/static/scenes/share.jpg";
+
 export function excerpt(value: string) {
   const text = value.replace(/\s+/g, " ").trim();
   if (text.length <= 160) return text;
@@ -33,7 +35,7 @@ export async function pageMetadata({
   const social = {
     title: name + " | Demavio",
     description: summary,
-    images: [image || brandImage],
+    images: [image || shareImage],
   };
   return {
     // The root layout's title template applies only to its child segments.
@@ -43,7 +45,7 @@ export async function pageMetadata({
     alternates: { canonical: url },
     robots: { index: index && process.env.VERCEL_ENV !== "preview", follow: true },
     openGraph: { ...social, type: "website", siteName: "Demavio", url, locale },
-    twitter: { ...social, card: image ? "summary_large_image" : "summary" },
+    twitter: { ...social, card: "summary_large_image" },
   };
 }
 

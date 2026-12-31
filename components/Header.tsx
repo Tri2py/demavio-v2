@@ -22,7 +22,7 @@ export function Header({ name }: { name: string }) {
     button = useRef<HTMLButtonElement>(null),
     header = useRef<HTMLElement>(null);
   useEffect(() => {
-    const media = matchMedia("(max-width:900px)");
+    const media = matchMedia("(max-width:68rem)");
     const update = () => setOpen(false);
     update();
     media.addEventListener("change", update);

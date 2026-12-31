@@ -1,4 +1,5 @@
 import { getTranslation } from "@/server/preferences";
+import { PageHero } from "@/components/PageHero";
 import { TrackEnquiry } from "@/components/TrackEnquiry";
 export async function generateMetadata() {
   const tr = await getTranslation();
@@ -17,14 +18,11 @@ export default async function TrackPage({
     query = await searchParams;
   return (
     <>
-      <section className="page-intro">
-        <h1>{tr("متابعة طلبك")}</h1>
-        <p>
-          {tr(
-            "أدخل مرجع الطلب ووسيلة التواصل لعرض تفاصيل طلبك المحفوظ وتحديثاته.",
-          )}
-        </p>
-      </section>
+      <PageHero
+        title={tr("متابعة طلبك")}
+        lead={tr("أدخل مرجع الطلب ووسيلة التواصل لعرض تفاصيل طلبك المحفوظ وتحديثاته.")}
+        art="repair"
+      />
       <TrackEnquiry
         reference={
           typeof query.reference === "string"

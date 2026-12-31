@@ -113,3 +113,15 @@ The homepage uses one empty-portfolio invitation; repeated empty featured/catego
 
 ## Current React solution presentation (31 October 2026)
 Use `assets/interface.css` for current React screen rules and existing theme tokens for all surfaces. Public intro titles share `--text-page-title`; solution cards have a quiet accent rule, a clear title and readable sections. Workflow and implementation lists use numbered sequences. Sections reflow into one column on phones. The execution summary uses compact facts with a native details editor; do not duplicate the complete plan in a permanently expanded sidebar textarea. Sticky summaries must release when a disclosure is open. Preserve RTL/LTR, visible keyboard focus, 48px form inputs and readable phone input fonts.
+
+
+## Social carousel identity (31 December 2026) — current
+
+`assets/demavio.css` is the only stylesheet the app loads. It replaces every earlier layer described above; the older files in `assets/` and `app/migration.css` are no longer imported.
+
+- Identity comes from the first Instagram carousel: navy `#030d19` to royal blue, cyan `#5cc5f1` headlines, `#74dfff` actions, glass cards and one continuous light wave.
+- Artwork lives in `public/static/scenes/`, cropped from the carousel slides (1080px and 720px WebP). `share.jpg` is the social preview image.
+- The size, booking and repair cards are painted into the artwork in Arabic. `.scene-card` places live, translated controls exactly over them, so its background must stay opaque and its position must match the picture.
+- The three homepage scenes join left to right in the same order as the carousel in both languages. Do not mirror or reorder them.
+- Headers, wave sections and the footer stay dark in both themes through `.on-dark`; reading sections follow the selected theme.
+- `--brand-color` still tints primary actions, so the brand colour setting in administration keeps working.
