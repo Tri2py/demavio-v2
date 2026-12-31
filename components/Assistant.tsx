@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { post } from "./api";
+import { Icon } from "./Icon";
 import { useTranslation } from "./Preferences";
 
 type Session = { conversation_id: string; token: string };
@@ -103,7 +104,7 @@ export function Assistant({ provider }: { provider: "gemini" | "zai" | null }) {
           )}
           {error && <p className="next-error" role="alert">{tr(error)}</p>}
           <button type="submit" disabled={busy || !question.trim() || (!session && !consent)}>
-            {tr(busy ? "جارٍ الرد…" : "أرسل السؤال")}
+            <Icon name="send" />{tr(busy ? "جارٍ الرد…" : "أرسل السؤال")}
           </button>
         </form>
       </section>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "./Icon";
 import { PreferenceControls } from "./Preferences";
 const links = [
   ["/", "الرئيسية"],
@@ -78,7 +79,8 @@ export function Header({ name }: { name: string }) {
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
-          {open ? tr("إغلاق") : tr("القائمة")}
+          <Icon name={open ? "close" : "menu"} />
+          <span>{open ? tr("إغلاق") : tr("القائمة")}</span>
         </button>
         <nav
           id="primary-navigation"

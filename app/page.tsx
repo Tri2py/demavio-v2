@@ -44,7 +44,7 @@ export default async function Home() {
         <div className="wrap">
           <h1 id="hero-title">{tr("شو بتعمل")} <span>{tr("ديمافيو؟")}</span></h1>
           <div className="hero-art">
-            <SceneArt name="mark" height={630} priority sizes="(min-width: 62rem) 64vw, 100vw" />
+            <SceneArt name="mark" height={640} priority sizes="(min-width: 62rem) 64vw, 100vw" />
           </div>
           <div className="hero-copy">
             <p>{tr("مواقع وتطبيقات وأنظمة على قياس شغلك.")}</p>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, type KeyboardEvent, type TouchEvent } from "react";
 import { useLocale, useTranslation } from "./Preferences";
+import { Icon } from "./Icon";
 import { ProjectLinks, ProjectPicture } from "./Projects";
 import type { projectCardData } from "@/server/catalog";
 
@@ -51,7 +52,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
     <section id="projects" className="showcase" aria-labelledby="home-projects-title" onKeyDown={keySelect}>
       <div className="section-row">
         <h2 id="home-projects-title">{tr("مشاريع مختارة")}</h2>
-        <Link className="text-link" href="/projects/">{tr("كل المشاريع")}</Link>
+        <Link className="text-link" href="/projects/">{tr("كل المشاريع")}<Icon name="arrow" flip /></Link>
       </div>
       <span className="visually-hidden" role="status" aria-atomic="true">
         {number(index + 1)} / {number(count)} — {tr(projects[index].name)}
@@ -59,12 +60,12 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
       <div className="project-stage">
         {count > 1 && (
           <div className="project-controls">
-            <button type="button" aria-label={tr("المشروع السابق")} onClick={() => step(-1)}>{tr("السابق")}</button>
+            <button type="button" aria-label={tr("المشروع السابق")} onClick={() => step(-1)}><Icon name="back" flip />{tr("السابق")}</button>
             <span className="project-progress" aria-hidden="true">
               <bdi dir="ltr">{number(index + 1)} / {number(count)}</bdi>
               <span>{projects.map((p, i) => <i key={p.id} data-selected={i === index} />)}</span>
             </span>
-            <button type="button" aria-label={tr("المشروع التالي")} onClick={() => step(1)}>{tr("التالي")}</button>
+            <button type="button" aria-label={tr("المشروع التالي")} onClick={() => step(1)}>{tr("التالي")}<Icon name="arrow" flip /></button>
           </div>
         )}
         {projects.map((p, i) => (

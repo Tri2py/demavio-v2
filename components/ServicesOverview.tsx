@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useTranslation } from "./Preferences";
+import { Icon } from "./Icon";
 import { services } from "./services";
 
 const groups = [
@@ -21,7 +22,7 @@ export function ServicesOverview({ home = false }: { home?: boolean }) {
     <section id="services" className="services" aria-labelledby="services-grid-title">
       <header className="section-row">
         <h2 id="services-grid-title">{tr("خدماتنا")}</h2>
-        {home && <Link className="text-link" href="/services/">{tr("كل الخدمات")}</Link>}
+        {home && <Link className="text-link" href="/services/">{tr("كل الخدمات")}<Icon name="arrow" flip /></Link>}
       </header>
       <div className="service-selector" role="group" aria-label={tr("تصفية الخدمات")}>
         {groups.map(([key, label]) => (
@@ -35,6 +36,7 @@ export function ServicesOverview({ home = false }: { home?: boolean }) {
       <div id="service-list" className="services-grid">
         {visible.map(({ id, title, summary, body }) => (
           <article className="service-card" key={id} id={id}>
+            <span className="icon-tile"><Icon name={id} /></span>
             <h3>{tr(title)}</h3>
             <p>{tr(home ? summary : body)}</p>
             <Link
@@ -43,7 +45,7 @@ export function ServicesOverview({ home = false }: { home?: boolean }) {
               href={`/contact/?source=services&service=${id}`}
               aria-label={`${tr("اطلب الخدمة")} — ${tr(title)}`}
             >
-              {tr("اطلب الخدمة")}
+              {tr("اطلب الخدمة")}<Icon name="arrow" flip />
             </Link>
           </article>
         ))}

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Scene, SceneArt, type SceneName } from "./Scenes";
+import { SceneArt, type ArtName } from "./Scenes";
 
 /** Shared page heading over the brand wave. Art is supportive and hidden on phones. */
 export function PageHero({
@@ -7,7 +7,7 @@ export function PageHero({
 }: {
   title: ReactNode;
   lead?: ReactNode;
-  art?: SceneName | "mark" | "chat";
+  art?: ArtName;
   children?: ReactNode;
 }) {
   return (
@@ -20,9 +20,7 @@ export function PageHero({
         </div>
         {art && (
           <div className="page-hero-art">
-            {art === "mark" || art === "chat"
-              ? <SceneArt name={art} height={art === "mark" ? 630 : 264} priority />
-              : <Scene name={art} priority />}
+            <SceneArt name={art} height={610} priority sizes="30rem" />
           </div>
         )}
       </div>

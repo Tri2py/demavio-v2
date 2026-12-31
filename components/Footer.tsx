@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslation } from "@/components/Preferences";
 import Link from "next/link";
+import { Icon } from "./Icon";
 import Image from "next/image";
 export function Footer({ name }: { name: string }) {
   const tr = useTranslation();
@@ -47,9 +48,9 @@ export function Footer({ name }: { name: string }) {
               {tr("تواصل مع الفريق")}
             </Link>
             <nav className="studio-social" aria-label={tr("تابعنا")}>
-              <a href="https://instagram.com/demavio">Instagram</a>
-              <a href="https://facebook.com/demavio">Facebook</a>
-              <a href="https://linkedin.com/company/demavio">LinkedIn</a>
+              <a href="https://instagram.com/demavio"><Icon name="instagram" />Instagram</a>
+              <a href="https://facebook.com/demavio"><Icon name="facebook" />Facebook</a>
+              <a href="https://linkedin.com/company/demavio"><Icon name="linkedin" />LinkedIn</a>
             </nav>
           </div>
         </div>
@@ -59,7 +60,7 @@ export function Footer({ name }: { name: string }) {
           </span>
           <Link prefetch={false} href="/admin/">{tr("إدارة المنصة")}</Link>
           <a className="footer-top" href="#main">
-            {tr("إلى أعلى الصفحة")}
+            <Icon name="up" />{tr("إلى أعلى الصفحة")}
           </a>
         </div>
       </div>

@@ -20,7 +20,7 @@ export default async function AssistantPage() {
       <PageHero
         title={tr("مساعد الموقع")}
         lead={tr("اسأل عن خدمات ديمافيو، تصفّح المشاريع والتجارب، أو اعرف كيف ترسل طلبًا وتتابعه.")}
-        art="chat"
+        art="compass"
       >
         <Link className="text-link" href="/contact/">{tr("تواصل مع الفريق")}</Link>
       </PageHero>

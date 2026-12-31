@@ -3,6 +3,7 @@ import { localizeContent } from "@/server/content";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { one } from "@/server/db";
+import { Icon } from "@/components/Icon";
 import { PageHero } from "@/components/PageHero";
 import { ServicesOverview } from "@/components/ServicesOverview";
 import { ServicesDiscovery } from "@/components/Discovery";
@@ -78,7 +79,7 @@ export default async function Content({ params }: { params: Promise<{ slug: stri
         <PageHero
           title={tr("خدماتنا الهندسية")}
           lead={tr("نصمّم ونطوّر مواقع وتطبيقات وأنظمة تناسب عملك، ونرافق فريقك من الفكرة إلى الإطلاق والصيانة.")}
-          art="mark"
+          art="blocks"
         >
           <nav className="hero-links" aria-label={tr("تعرّف على ديمافيو")}>
             <Link href="/#about">{tr("فريقنا")}</Link>
@@ -96,8 +97,9 @@ export default async function Content({ params }: { params: Promise<{ slug: stri
             </p>
           </div>
           <div className="services-about-grid">
-            {ABOUT_PILLARS.map((pillar) => (
+            {ABOUT_PILLARS.map((pillar, index) => (
               <article className="services-about-card" key={pillar.title}>
+                <span className="icon-tile"><Icon name={(["preview", "guide", "agreement"] as const)[index % 3]} /></span>
                 <h3>{tr(pillar.title)}</h3>
                 <p>{tr(pillar.body)}</p>
               </article>

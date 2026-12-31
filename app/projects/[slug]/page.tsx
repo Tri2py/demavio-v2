@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { Row } from "@/server/db";
 import { ProjectPicture } from "@/components/Projects";
 import { projectCardData } from "@/server/catalog";
+import { Icon } from "@/components/Icon";
 import { ShareProject } from "@/components/ShareProject";
 import { audit } from "@/server/security";
 export async function generateMetadata({
@@ -46,7 +47,7 @@ export default async function Detail({
       <section className="project-hero bleed on-dark">
         <div className="wrap">
           <div className="page-hero-copy">
-            <Link className="back-link" href="/projects/">{tr("كل المشاريع")}</Link>
+            <Link className="back-link" href="/projects/"><Icon name="back" flip />{tr("كل المشاريع")}</Link>
             <h1>{tr(p.name)}</h1>
             <p>{tr(p.description)}</p>
             {!!p.fixture && (

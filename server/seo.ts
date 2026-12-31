@@ -6,7 +6,7 @@ import { translator } from "./translations";
 export const siteOrigin = "https://demavio-v2.vercel.app";
 export const brandImage = siteOrigin + "/static/demavio-brand-mark.png";
 
-const shareImage = siteOrigin + "/static/scenes/share.jpg";
+const shareImage = siteOrigin + "/static/art/share.jpg";
 
 export function excerpt(value: string) {
   const text = value.replace(/\s+/g, " ").trim();

@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Icon } from "./Icon";
 import { translator, type Locale, type Theme } from "@/server/translations";
 
 const PreferencesContext = createContext<{
@@ -69,6 +70,7 @@ export function PreferenceControls() {
           locale === "ar" ? "Switch to English" : "التبديل إلى العربية"
         }
       >
+        <Icon name="globe" />
         {locale === "ar" ? "English" : "العربية"}
       </button>
       <button
@@ -87,7 +89,7 @@ export function PreferenceControls() {
           setTheme(next);
         }}
       >
-        {t(theme === "dark" ? "فاتح" : "داكن")}
+        <Icon name={theme === "dark" ? "sun" : "moon"} />
       </button>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Icon } from "./Icon";
 import { useTranslation } from "./Preferences";
 export function ShareProject({ title }: { title: string }) {
   const tr = useTranslation(),
@@ -23,7 +24,7 @@ export function ShareProject({ title }: { title: string }) {
           }
         }}
       >
-        {tr("مشاركة المشروع")}
+        <Icon name="share" />{tr("مشاركة المشروع")}
       </button>
       {message && <span role="status">{message}</span>}
     </div>

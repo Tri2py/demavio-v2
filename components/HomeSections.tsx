@@ -6,7 +6,7 @@ export async function HomeSections() {
   const tr = await getTranslation();
   return (
     <section className="closing bleed on-dark" aria-labelledby="closing-title">
-      <div className="closing-art"><SceneArt name="chat" height={264} sizes="(min-width: 68rem) 68rem, 100vw" /></div>
+      <div className="closing-art"><SceneArt name="message" height={610} sizes="(min-width: 54rem) 54rem, 100vw" /></div>
       <div className="closing-talk">
         <p className="bubble bubble-out">{tr("مشروعي عيادة، وكل يوم بضيّع وقت بتعديل المواعيد عالدفتر.")}</p>
         <p className="bubble bubble-in">{tr("كيف بتخبّروا المريض بالموعد الجديد؟")}</p>

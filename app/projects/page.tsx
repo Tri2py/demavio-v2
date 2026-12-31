@@ -4,6 +4,7 @@ import Link from "next/link";
 import { search, projectCardData, availability } from "@/server/catalog";
 import { pageMetadata } from "@/server/seo";
 import { CatalogueDiscovery } from "@/components/Discovery";
+import { Icon } from "@/components/Icon";
 import { PageHero } from "@/components/PageHero";
 import { ProjectCard } from "@/components/Projects";
 
@@ -50,7 +51,7 @@ export default async function Catalog({ searchParams }: CatalogProps) {
       <PageHero
         title={tr("المشاريع")}
         lead={tr("قارن المشاريع حسب احتياجك أو ابحث بالاسم أو الميزة.")}
-        art="app"
+        art="windows"
       >
         <Link className="text-link" href="/assistant/">
           {tr("ساعدني في الاختيار")}
@@ -69,7 +70,7 @@ export default async function Catalog({ searchParams }: CatalogProps) {
             defaultValue={params.get("q") || ""}
             placeholder={tr("ابحث عن مشروع…")}
           />
-          <button type="submit" className="button">{tr("ابحث")}</button>
+          <button type="submit" className="button"><Icon name="search" />{tr("ابحث")}</button>
         </div>
       </form>
       <details
@@ -77,7 +78,7 @@ export default async function Catalog({ searchParams }: CatalogProps) {
         open={activeFilters.some((k) => k !== "q")}
       >
         <summary>
-          <span>{tr("تصفية النتائج")}</span>
+          <Icon name="filter" /><span>{tr("تصفية النتائج")}</span>
           {activeFilters.filter((k) => k !== "q").length > 0 && (
             <span>({activeFilters.filter((k) => k !== "q").length})</span>
           )}
@@ -183,7 +184,7 @@ export default async function Catalog({ searchParams }: CatalogProps) {
       </details>
       {activeFilters.length > 0 && <nav className="active-filters" aria-label={tr("الفلاتر المطبقة")}>
         {activeFilters.map(key => <Link key={key} href={withoutFilter(key)} aria-label={`${tr("إزالة الفلتر")}: ${tr(filterLabels[key])}`}>
-          <span>{tr(filterLabels[key])}: {tr(terms.find(t => t.slug === params.get(key))?.name || (key === "availability" ? availability[params.get(key)!] : key === "demo" ? "تجربة متاحة" : params.get(key)!))}</span><span className="filter-remove">{tr("إزالة")}</span>
+          <span>{tr(filterLabels[key])}: {tr(terms.find(t => t.slug === params.get(key))?.name || (key === "availability" ? availability[params.get(key)!] : key === "demo" ? "تجربة متاحة" : params.get(key)!))}</span><Icon name="close" />
         </Link>)}
       </nav>}
       <section className="section catalog-results" aria-labelledby="catalog-results-title">

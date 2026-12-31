@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "./Icon";
 import { Scene, type SceneName } from "./Scenes";
 
 // The light wave runs unbroken through these three images, so their physical
@@ -31,7 +32,7 @@ export function Panorama({ tr, locale }: { tr: (key: string) => string; locale: 
             <h3>{tr(ask[0])} <span>{tr(ask[1])}</span></h3>
             <Scene name={scene} />
             <p>{tr(answer)}</p>
-            <Link className="text-link" prefetch={false} href={href}>{tr(action)}</Link>
+            <Link className="text-link" prefetch={false} href={href}>{tr(action)}<Icon name="arrow" flip /></Link>
           </article>
         ))}
       </div>

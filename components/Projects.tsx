@@ -1,22 +1,21 @@
 "use client";
 
-import { useTheme, useTranslation } from "@/components/Preferences";
+import { useLocale, useTheme, useTranslation } from "@/components/Preferences";
 import Link from "next/link";
 import { preload } from "react-dom";
+import type { Locale, Theme } from "@/server/translations";
 import type { Row } from "@/server/db";
 import { useEffect, useRef, useState } from "react";
-function themeImageSrc(src: string, theme: "light" | "dark") {
-  // Only the six bundled demos have pre-sized card images. Uploaded media keeps its original URL.
-  const path = /^\/media\/uploads\/preview-(clinic-booking|kitchen-orders|membership-hub|pos-fast|repair-desk|warehouse-sync)\.jpg$/.test(src)
-    ? src.replace("/media/uploads/", "/static/project-cards/")
-    : src;
-  return theme === "light" && /^\/media\/uploads\/preview-[^/]+\.jpg$/.test(src)
-    ? path.replace(/\.jpg$/, "-light.jpg")
-    : path;
+const bundled = /^\/media\/uploads\/preview-(clinic-booking|kitchen-orders|membership-hub|pos-fast|repair-desk|warehouse-sync)\.jpg$/;
+
+/** The six bundled previews exist per language and theme. Other uploads keep their original URL. */
+function previewSrc(src: string, theme: Theme, locale: Locale) {
+  const name = bundled.exec(src)?.[1];
+  return name ? `/static/previews/${name}-${locale}-${theme}.webp` : src;
 }
 
 function useProjectImageSource(src: string) {
-  const preferred = themeImageSrc(src, useTheme());
+  const preferred = previewSrc(src, useTheme(), useLocale());
   const [displayed, setDisplayed] = useState({ original: src, url: preferred });
   const visible = displayed.original === src ? displayed.url : preferred;
 
@@ -56,7 +55,7 @@ export function ProjectVisual({ project: p, priority = false }: { project: Row; 
     : "";
   const thumbnail = useProjectImageSource(baseSource);
   const source = failed.includes(thumbnail)
-    ? thumbnail.replace("/static/project-cards/", "/media/uploads/")
+    ? baseSource
     : thumbnail;
   if (priority && source && !failed.includes(source)) preload(source, { as: "image", fetchPriority: "high" });
   return (
@@ -69,8 +68,8 @@ export function ProjectVisual({ project: p, priority = false }: { project: Row; 
           src={source}
           alt={tr(cover.alt || p.name)}
           onError={() => setFailed(previous => [...previous, source])}
-          width="960"
-          height="536"
+          width="1440"
+          height="804"
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : "auto"}
           decoding="async"
