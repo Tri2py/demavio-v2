@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
-import { SceneArt, type ArtName } from "./Scenes";
+import { GlassArt, type GlassName } from "./GlassArt";
 
-/** Shared page heading over the brand wave. Art is supportive and hidden on phones. */
+/** Shared page heading over the brand wave. Art is supportive and small on phones. */
 export function PageHero({
   title, lead, art, children,
 }: {
   title: ReactNode;
   lead?: ReactNode;
-  art?: ArtName;
+  art?: GlassName;
   children?: ReactNode;
 }) {
   return (
@@ -20,7 +20,7 @@ export function PageHero({
         </div>
         {art && (
           <div className="page-hero-art">
-            <SceneArt name={art} height={610} priority sizes="30rem" />
+            <GlassArt name={art} priority sizes="(min-width: 62rem) 32rem, 11rem" />
           </div>
         )}
       </div>

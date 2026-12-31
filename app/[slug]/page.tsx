@@ -3,7 +3,7 @@ import { localizeContent } from "@/server/content";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { one } from "@/server/db";
-import { Icon } from "@/components/Icon";
+import { GlassIcon } from "@/components/GlassArt";
 import { PageHero } from "@/components/PageHero";
 import { ServicesOverview } from "@/components/ServicesOverview";
 import { ServicesDiscovery } from "@/components/Discovery";
@@ -99,7 +99,7 @@ export default async function Content({ params }: { params: Promise<{ slug: stri
           <div className="services-about-grid">
             {ABOUT_PILLARS.map((pillar, index) => (
               <article className="services-about-card" key={pillar.title}>
-                <span className="icon-tile"><Icon name={(["preview", "guide", "agreement"] as const)[index % 3]} /></span>
+                <GlassIcon name={(["preview", "guide", "agreement"] as const)[index % 3]} />
                 <h3>{tr(pillar.title)}</h3>
                 <p>{tr(pillar.body)}</p>
               </article>

@@ -6,7 +6,7 @@ import { all } from "@/server/db";
 import { HomeDiscovery } from "@/components/Discovery";
 import { HomeSections } from "@/components/HomeSections";
 import { Panorama } from "@/components/Panorama";
-import { SceneArt } from "@/components/Scenes";
+import { GlassArt } from "@/components/GlassArt";
 import { ProjectShowcase } from "@/components/ProjectShowcase";
 import { ServicesOverview } from "@/components/ServicesOverview";
 import { EngineeringWork } from "@/components/EngineeringWork";
@@ -44,7 +44,7 @@ export default async function Home() {
         <div className="wrap">
           <h1 id="hero-title">{tr("شو بتعمل")} <span>{tr("ديمافيو؟")}</span></h1>
           <div className="hero-art">
-            <SceneArt name="mark" height={640} priority sizes="(min-width: 62rem) 64vw, 100vw" />
+            <GlassArt name="mark" priority sizes="(min-width: 62rem) 46vw, 80vw" />
           </div>
           <div className="hero-copy">
             <p>{tr("مواقع وتطبيقات وأنظمة على قياس شغلك.")}</p>

@@ -124,8 +124,13 @@ Use `assets/interface.css` for current React screen rules and existing theme tok
 - Headers, wave sections and the footer stay dark in both themes through `.on-dark`; reading sections follow the selected theme.
 - `--brand-color` still tints primary actions, so the brand colour setting in administration keeps working.
 
-### Original artwork and icons (31 December 2026) — replaces the carousel crops
+### Artwork, icons and layout (31 December 2026) — current
 
-- `public/static/art/`: glass scenes modelled and rendered for this site in Blender (logo, shop, booking phone, repair phone, message, compass, windows, blocks, map pin). They contain no words. The shop, booking and repair images are three slices of one render, so keep their order.
+- **One direction from the first image to the last button.** Blue glass, one cyan accent, one light source. No badges above titles, no icon tiles, no boxed hero pictures.
+- **Type sits behind the glass.** The home title is oversized and the glass logo overlaps only the end of a line. Never cover a whole letter: check Arabic and English separately.
+- **12-column grid.** Page heroes, team, work and closing sections align to the same 12 columns.
+- `public/static/glass/`: transparent glass objects and `wave.webp`, the single backdrop behind every hero (mirrored in Arabic). Use `GlassArt`.
+- `public/static/glass/icons/`: 22 3D icons in the social carousel style (sapphire body, cyan rim, white detail, slight tilt). Use `GlassIcon`, about 5rem or larger, always beside a visible title.
+- `components/Icon.tsx`: thin line icons for small controls only, like the ones on the carousel cards. Pass `flip` for arrows that must mirror in Arabic.
+- `public/static/art/`: shop, booking and repair scenes for the live examples. They are three slices of one render, so keep their order. `share.jpg` is the link preview.
 - `public/static/previews/`: illustrative interface pictures for the six bundled projects, one per language and theme. `public/media/uploads/preview-*.jpg` holds the Arabic versions for link previews.
-- `components/Icon.tsx`: the only icon set. 24px grid, 1.7 stroke, translucent glass layer through class `t`. Pass `flip` for arrows that must mirror in Arabic.

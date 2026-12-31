@@ -3,14 +3,13 @@
 import { useState } from "react";
 import { useTranslation } from "./Preferences";
 
-export type ArtName = "mark" | "message" | "compass" | "windows" | "blocks" | "pin";
 export type SceneName = "store" | "app" | "repair";
 
 /** Original glass renders in the Demavio style. All words are live text, never pixels. */
 export function SceneArt({
   name, height, priority = false, sizes = "(min-width: 62rem) 34rem, 100vw",
 }: {
-  name: SceneName | ArtName;
+  name: SceneName;
   height: number;
   priority?: boolean;
   sizes?: string;
@@ -18,7 +17,7 @@ export function SceneArt({
   return (
     <img
       src={`/static/art/${name}.webp`}
-      srcSet={`/static/art/${name}-720.webp 720w, /static/art/${name}.webp 1080w${name === "mark" ? ", /static/art/mark-1600.webp 1600w" : ""}`}
+      srcSet={`/static/art/${name}-720.webp 720w, /static/art/${name}.webp 1080w`}
       sizes={sizes}
       width={1080}
       height={height}

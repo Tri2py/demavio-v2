@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useTranslation } from "./Preferences";
+import { GlassIcon } from "./GlassArt";
 import { Icon } from "./Icon";
 import { services } from "./services";
 
@@ -36,7 +37,7 @@ export function ServicesOverview({ home = false }: { home?: boolean }) {
       <div id="service-list" className="services-grid">
         {visible.map(({ id, title, summary, body }) => (
           <article className="service-card" key={id} id={id}>
-            <span className="icon-tile"><Icon name={id} /></span>
+            <GlassIcon name={id} />
             <h3>{tr(title)}</h3>
             <p>{tr(home ? summary : body)}</p>
             <Link
