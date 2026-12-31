@@ -95,7 +95,7 @@ export function Scene({ name, priority }: { name: SceneName; priority?: boolean 
   const Card = cards[name];
   return (
     <div className="scene" data-scene={name}>
-      <SceneArt name={name} height={610} priority={priority} />
+      <SceneArt name={name} height={656} priority={priority} />
       <div className="scene-card">
         <Card />
         <small>{tr("نموذج توضيحي")}</small>

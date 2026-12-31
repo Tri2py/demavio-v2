@@ -51,7 +51,7 @@ export default async function Catalog({ searchParams }: CatalogProps) {
       <PageHero
         title={tr("المشاريع")}
         lead={tr("قارن المشاريع حسب احتياجك أو ابحث بالاسم أو الميزة.")}
-        art="windows"
+        art="screens"
       >
         <Link className="text-link" href="/assistant/">
           {tr("ساعدني في الاختيار")}

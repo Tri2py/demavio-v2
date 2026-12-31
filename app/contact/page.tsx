@@ -45,7 +45,7 @@ export default async function Contact({
       <PageHero
         title={service ? `${tr("طلب خدمة")} — ${tr(service.title)}` : tr("لنراجع احتياجك معًا")}
         lead={tr("جهّز طلبك، راجعه، ثم أكد حفظه. الاتفاق والتفاصيل مع الفريق مباشرةً.")}
-        art="message"
+        art="bubbles"
       />
       <ContactForm
         projects={await projectChoices((await getPreferences()).locale)}

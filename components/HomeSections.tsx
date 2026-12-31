@@ -16,7 +16,7 @@ export async function HomeSections() {
         </div>
       </div>
       <div className="closing-scene">
-        <GlassArt name="message" sizes="(min-width: 62rem) 40rem, 90vw" />
+        <GlassArt name="bubbles" sizes="(min-width: 62rem) 40rem, 90vw" />
       <div className="closing-talk">
         <p className="bubble bubble-out">{tr("مشروعي عيادة، وكل يوم بضيّع وقت بتعديل المواعيد عالدفتر.")}</p>
         <p className="bubble bubble-in">{tr("كيف بتخبّروا المريض بالموعد الجديد؟")}</p>

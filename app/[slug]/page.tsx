@@ -79,7 +79,7 @@ export default async function Content({ params }: { params: Promise<{ slug: stri
         <PageHero
           title={tr("خدماتنا الهندسية")}
           lead={tr("نصمّم ونطوّر مواقع وتطبيقات وأنظمة تناسب عملك، ونرافق فريقك من الفكرة إلى الإطلاق والصيانة.")}
-          art="blocks"
+          art="bag"
         >
           <nav className="hero-links" aria-label={tr("تعرّف على ديمافيو")}>
             <Link href="/#about">{tr("فريقنا")}</Link>

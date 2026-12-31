@@ -21,7 +21,7 @@ export default async function TrackPage({
       <PageHero
         title={tr("متابعة طلبك")}
         lead={tr("أدخل مرجع الطلب ووسيلة التواصل لعرض تفاصيل طلبك المحفوظ وتحديثاته.")}
-        art="pin"
+        art="phone"
       />
       <TrackEnquiry
         reference={

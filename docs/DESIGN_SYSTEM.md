@@ -129,8 +129,9 @@ Use `assets/interface.css` for current React screen rules and existing theme tok
 - **One direction from the first image to the last button.** Blue glass, one cyan accent, one light source. No badges above titles, no icon tiles, no boxed hero pictures.
 - **Type sits behind the glass.** The home title is oversized and the glass logo overlaps only the end of a line. Never cover a whole letter: check Arabic and English separately.
 - **12-column grid.** Page heroes, team, work and closing sections align to the same 12 columns.
-- `public/static/glass/`: transparent glass objects and `wave.webp`, the single backdrop behind every hero (mirrored in Arabic). Use `GlassArt`.
-- `public/static/glass/icons/`: 22 3D icons in the social carousel style (sapphire body, cyan rim, white detail, slight tilt). Use `GlassIcon`, about 5rem or larger, always beside a visible title.
+- `public/static/glass/`: transparent glass objects and `wave.webp`, the single backdrop behind every hero (mirrored in Arabic). The logo, bag, screens, phone and chat bubbles are cut from the social carousel itself; new objects must match them: deep blue body, thin bright cyan rims, soft window reflections. Use `GlassArt`.
+- `public/static/glass/icons/`: 22 glass icons. Four come from the carousel, the rest are rendered to match (deep blue body, cyan rim, white detail, slight tilt). Use `GlassIcon`, about 5rem or larger, always beside a visible title.
 - `components/Icon.tsx`: thin line icons for small controls only, like the ones on the carousel cards. Pass `flip` for arrows that must mirror in Arabic.
-- `public/static/art/`: shop, booking and repair scenes for the live examples. They are three slices of one render, so keep their order. `share.jpg` is the link preview.
+- `public/static/art/`: shop, booking and repair scenes for the live examples. They come from carousel slides 2 to 4 and the wave continues between them, so keep their order. The card on each scene covers a part of the picture that is empty: do not move or shrink it without checking. `share.jpg` is the link preview.
+- **Glass panels:** cards, forms and secondary buttons use `--glass`, `--glass-line` and `--glass-shade`, the same card as on the carousel.
 - `public/static/previews/`: illustrative interface pictures for the six bundled projects, one per language and theme. `public/media/uploads/preview-*.jpg` holds the Arabic versions for link previews.
